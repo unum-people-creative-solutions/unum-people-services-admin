@@ -65,7 +65,7 @@ describe('ModelosDaJornada', () => {
     const linhas = within(within(secao).getByRole('table')).getAllByRole('row').slice(1);
     expect(linhas.map((l) => within(l).getByRole('rowheader').textContent)).toEqual(resumo.modelos.map((m) => m.rotulo));
     expect(linhas.map((l) => within(l).getByRole('rowheader').textContent).slice(0, 4)).toEqual([
-      'Refúgio', 'Átrio', 'Praça', 'Bancada',
+      'Fachada', 'Refúgio', 'Átrio', 'Praça',
     ]);
   });
 
