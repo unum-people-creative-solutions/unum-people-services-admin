@@ -3,6 +3,16 @@
   "ate": "2026-11-02",
   "modelos": [
     {
+      "id": "l12",
+      "rotulo": "Fachada",
+      "ia": 0,
+      "pessoa": 0,
+      "reserva": 0,
+      "saiu": 0,
+      "entrou": 0,
+      "contratados": 0
+    },
+    {
       "id": "l11",
       "rotulo": "Refúgio",
       "ia": 6,
@@ -497,6 +507,66 @@
     {
       "id": "t39",
       "rotulo": "Amarelo alto contraste",
+      "ia": 0,
+      "pessoa": 0,
+      "reserva": 0,
+      "saiu": 0,
+      "entrou": 0,
+      "contratados": 0
+    },
+    {
+      "id": "t40",
+      "rotulo": "Verde-neon claro",
+      "ia": 0,
+      "pessoa": 0,
+      "reserva": 0,
+      "saiu": 0,
+      "entrou": 0,
+      "contratados": 0
+    },
+    {
+      "id": "t41",
+      "rotulo": "Verde-neon escuro",
+      "ia": 0,
+      "pessoa": 0,
+      "reserva": 0,
+      "saiu": 0,
+      "entrou": 0,
+      "contratados": 0
+    },
+    {
+      "id": "t42",
+      "rotulo": "Verde-neon alto contraste",
+      "ia": 0,
+      "pessoa": 0,
+      "reserva": 0,
+      "saiu": 0,
+      "entrou": 0,
+      "contratados": 0
+    },
+    {
+      "id": "t43",
+      "rotulo": "Rosa claro",
+      "ia": 0,
+      "pessoa": 0,
+      "reserva": 0,
+      "saiu": 0,
+      "entrou": 0,
+      "contratados": 0
+    },
+    {
+      "id": "t44",
+      "rotulo": "Rosa escuro",
+      "ia": 0,
+      "pessoa": 0,
+      "reserva": 0,
+      "saiu": 0,
+      "entrou": 0,
+      "contratados": 0
+    },
+    {
+      "id": "t45",
+      "rotulo": "Rosa alto contraste",
       "ia": 0,
       "pessoa": 0,
       "reserva": 0,

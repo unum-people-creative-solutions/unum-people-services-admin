@@ -34,8 +34,8 @@ describe('jornadaModelosService.resumo', () => {
     expect(Object.keys(resumo.temas[0])).toEqual([
       'id', 'rotulo', 'ia', 'pessoa', 'reserva', 'saiu', 'entrou', 'contratados',
     ]);
-    expect(resumo.modelos).toHaveLength(11);
-    expect(resumo.temas).toHaveLength(39);
+    expect(resumo.modelos).toHaveLength(12);
+    expect(resumo.temas).toHaveLength(45);
   });
 
   it('período inválido (400) rejeita com ApiError e o código da API', async () => {
