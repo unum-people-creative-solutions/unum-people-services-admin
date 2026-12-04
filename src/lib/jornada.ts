@@ -82,6 +82,12 @@ const ROTULOS_EVENTOS: Record<string, string> = {
   lp_rascunho_troca_outra: 'Rascunho: escolheu começar outra página',
   lp_verificacao_interacao_pedida: 'Verificação anti-robô: pediu interação',
   lp_verificacao_liberada: 'Verificação anti-robô: liberou',
+  // publicar-flutuante-rotulos S1: botão fixo "Publicar meu site" na prévia e no editor.
+  lp_publicar_visto: 'Viu o botão Publicar',
+  lp_clique_previa_publicar: 'Tocou em Publicar (prévia)',
+  lp_clique_previa_publicar_fechar: 'Fechou o botão Publicar (prévia)',
+  lp_clique_editor_publicar: 'Tocou em Publicar (edição)',
+  lp_clique_editor_publicar_fechar: 'Fechou o botão Publicar (edição)',
 };
 
 // Blueprint §9.3: "({s} s)" com os segundos do envio da janela até o site aparecer (1 a 300).

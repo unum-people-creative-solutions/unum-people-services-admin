@@ -226,6 +226,21 @@ describe('TrajetoriaDaVisita, modo resumo (T05)', () => {
   });
 });
 
+// publicar-flutuante-rotulos S1: no modo completo o evento aparece pelo rótulo, não pelo nome técnico.
+describe('TrajetoriaDaVisita, eventos do botão Publicar', () => {
+  it.each([
+    ['lp_publicar_visto', 'Viu o botão Publicar', EDITAR],
+    ['lp_clique_previa_publicar', 'Tocou em Publicar (prévia)', PREVIA],
+    ['lp_clique_previa_publicar_fechar', 'Fechou o botão Publicar (prévia)', PREVIA],
+    ['lp_clique_editor_publicar', 'Tocou em Publicar (edição)', EDITAR],
+    ['lp_clique_editor_publicar_fechar', 'Fechou o botão Publicar (edição)', EDITAR],
+  ])('%s aparece como %s', (nome, rotulo, caminho) => {
+    renderizar(trajetoria([ev(0, 'lp_page_view', '/'), ev(4, nome, caminho)]), 'completo');
+    expect(screen.getByText(rotulo)).toBeInTheDocument();
+    expect(screen.queryByText(nome)).not.toBeInTheDocument();
+  });
+});
+
 describe('TrajetoriaDaVisita, modo completo (T06)', () => {
   it('todos os eventos do nó aparecem, cada um com <time> HH:MM:SS, inclusive leitura', () => {
     const { container } = renderizar(trajetoria(visitaDoPlano), 'completo');
