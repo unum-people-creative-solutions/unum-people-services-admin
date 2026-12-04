@@ -18,7 +18,7 @@ import {
   tempoPorPagina,
 } from '@/lib/jornada';
 import { EsqueletoDaSecao, ErroDaSecao } from '@/components/jornada/EstadoDaSecao';
-import { SeloPagamento, SeloTeste } from '@/components/jornada/Selos';
+import { SeloPagamento, SeloSemSinalHumano, SeloTeste } from '@/components/jornada/Selos';
 import { EmpresaContratante } from '@/components/jornada/EmpresaContratante';
 import { TrajetoriaDaVisita } from '@/components/jornada/TrajetoriaDaVisita';
 import { DadosDaVisita } from '@/components/jornada/DadosDaVisita';
@@ -192,6 +192,7 @@ export default function VisitantePage() {
                         {tituloDaVisita(grupo)}
                       </h2>
                       {grupo.resumo?.teste ? <SeloTeste /> : null}
+                      {grupo.resumo?.sem_sinal_humano ? <SeloSemSinalHumano /> : null}
                     </div>
                     {/* medicao-e-robustez MR-23: dados da visita junto do resumo. */}
                     {grupo.resumo && dadosDaVisita(grupo.resumo).length > 0 ? (

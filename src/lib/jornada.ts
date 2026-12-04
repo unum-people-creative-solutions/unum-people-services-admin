@@ -710,6 +710,30 @@ function rotuloDoNavegador(navegador: string): string {
   return `${familia} no ${sistema}`;
 }
 
+// ramo-e-resumo-na-visita: os 15 ramos que a API grava, no nome em português.
+const ROTULOS_RAMO: Record<string, string> = {
+  alimentacao: 'Alimentação',
+  beleza: 'Beleza',
+  saude: 'Saúde',
+  fitness: 'Fitness',
+  servicos_para_casa: 'Serviços para casa',
+  automotivo: 'Automotivo',
+  juridico_e_contabil: 'Jurídico e contábil',
+  educacao: 'Educação',
+  loja_e_moda: 'Loja e moda',
+  eventos: 'Eventos',
+  pet: 'Pet',
+  imoveis: 'Imóveis',
+  tecnologia: 'Tecnologia',
+  outros: 'Outros',
+  sem_negocio: 'Sem negócio',
+};
+
+// Ramo fora da lista aparece cru.
+export function rotuloDoRamo(ramo: string): string {
+  return rotuloDaLista(ramo, ROTULOS_RAMO);
+}
+
 // MR-23: os itens da lista "Dados da visita", na ordem; cada um só quando o dado existe.
 export function dadosDaVisita(visita: VisitaJornada): string[] {
   const itens: string[] = [];
@@ -725,6 +749,10 @@ export function dadosDaVisita(visita: VisitaJornada): string[] {
   if (visita.pagou_em !== undefined) {
     itens.push(`Pagou em ${formatarDiaMes(visita.pagou_em)} às ${formatarHora(visita.pagou_em)}`);
   }
+  if (visita.ramo) itens.push(`Ramo: ${rotuloDoRamo(visita.ramo)}`);
+  if (visita.resumo) itens.push(`Resumo do pedido: ${visita.resumo}`);
+  if (visita.montagem_modelo) itens.push(`Modelo: ${visita.montagem_modelo}`);
+  if (visita.montagem_tema) itens.push(`Tema: ${visita.montagem_tema}`);
   return itens;
 }
 
@@ -1147,6 +1175,10 @@ export function consolidarVisitas(
         if (!atual.termo && prox.termo) atual.termo = prox.termo;
         if (!atual.correspondencia && prox.correspondencia) atual.correspondencia = prox.correspondencia;
         if (!atual.navegador && prox.navegador) atual.navegador = prox.navegador;
+        if (!atual.ramo && prox.ramo) atual.ramo = prox.ramo;
+        if (!atual.resumo && prox.resumo) atual.resumo = prox.resumo;
+        if (!atual.montagem_modelo && prox.montagem_modelo) atual.montagem_modelo = prox.montagem_modelo;
+        if (!atual.montagem_tema && prox.montagem_tema) atual.montagem_tema = prox.montagem_tema;
         atual.etapas = [...new Set([...atual.etapas, ...prox.etapas])];
         atual.usos = [...new Set([...atual.usos, ...prox.usos])];
         if (prox.pagou_em !== undefined && (atual.pagou_em === undefined || prox.pagou_em < atual.pagou_em)) {
