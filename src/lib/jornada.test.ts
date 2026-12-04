@@ -1173,6 +1173,19 @@ describe('rótulos dos eventos novos (RF-JF-43)', () => {
   });
 });
 
+// publicar-flutuante-rotulos S1: os cinco eventos do botão fixo "Publicar meu site".
+describe('rótulos dos eventos do botão Publicar', () => {
+  it.each([
+    ['lp_publicar_visto', 'Viu o botão Publicar'],
+    ['lp_clique_previa_publicar', 'Tocou em Publicar (prévia)'],
+    ['lp_clique_previa_publicar_fechar', 'Fechou o botão Publicar (prévia)'],
+    ['lp_clique_editor_publicar', 'Tocou em Publicar (edição)'],
+    ['lp_clique_editor_publicar_fechar', 'Fechou o botão Publicar (edição)'],
+  ])('%s vira %s', (nome, rotulo) => {
+    expect(rotuloDoEvento({ visita: 'v', caminho: '/', em: 1, nome } as EventoJornada)).toBe(rotulo);
+  });
+});
+
 // jornada-fluxo-atual RF-JF-47 (dono, 20/11): "Só o que a pessoa viu" — a janela e a tela do editor são uma linha só.
 describe('janela depois do editor: uma linha só (RF-JF-47)', () => {
   const V = 'visita-janela';
