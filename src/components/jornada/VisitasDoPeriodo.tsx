@@ -17,6 +17,7 @@ import {
   ROTULOS_ETAPAS_ENTRADA_COM_IA,
   rotuloDaOrigem,
   rotuloDoAparelho,
+  rotuloDoRamo,
   usouOEditor,
 } from '@/lib/jornada';
 import { EsqueletoDaSecao, ErroDaSecao } from './EstadoDaSecao';
@@ -197,6 +198,7 @@ export function VisitasDoPeriodo({
                           <td className="px-3 py-2.5 text-slate-700">{rotuloDoAparelho(v.aparelho)}</td>
                           <td className="px-3 py-2.5 text-slate-700" title={v.campanha}>
                             {rotuloDaOrigem(v.origem)}
+                            {v.ramo ? <span className="block text-xs text-slate-500">{rotuloDoRamo(v.ramo)}</span> : null}
                           </td>
                           <td className="px-3 py-2.5 text-right text-slate-700 tabular-nums whitespace-nowrap">
                             {formatarDuracao(Math.floor((v.fim - v.inicio) / 1000))}

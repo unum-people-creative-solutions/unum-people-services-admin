@@ -104,6 +104,14 @@ export interface VisitaJornada {
   teste: boolean;
   // medicao-de-mercado M3 (RF-MM-34): só a chegada (critério da abertura, calculado na API); a chave só vem quando true.
   sem_sinal_humano?: boolean;
+  // ramo-e-resumo-na-visita: o que a IA entendeu do pedido de montagem; cada chave só vem quando gravada.
+  // ramo: um dos 15 ramos (ex.: 'saude'); a tela mostra o valor cru se vier um que ela não conhece.
+  ramo?: string;
+  // resumo: frase curta do pedido, texto livre do visitante.
+  resumo?: string;
+  // montagem_modelo e montagem_tema: o modelo e o tema que a IA escolheu.
+  montagem_modelo?: string;
+  montagem_tema?: string;
   contratacao?: ContratacaoJornada;
 }
 
