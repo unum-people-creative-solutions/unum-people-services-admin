@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { portaDoE2E } from './e2e/portas';
 
 /**
  * Next.js carrega `.env` automaticamente para o processo do `next dev`
@@ -35,12 +36,15 @@ function loadDotEnv(file: string) {
 
 loadDotEnv('.env');
 
+const porta = portaDoE2E();
+const origem = `http://localhost:${porta}`;
+
 /**
  * Configuração de E2E (Playwright) para o admin.
  *
  * Convenção herdada de `Codebase/unum-people-site/playwright.config.ts`
  * (mesmo monorepo), adaptada para este app:
- * - App Router do Next.js 16, servido via `npm run dev` (porta 3000).
+ * - App Router do Next.js 16, servido via `next dev` na porta de `E2E_DEV_PORT` (ver `e2e/portas.ts`).
  * - Autenticação real é via Cognito (ver `src/store/useAuthStore.ts` e
  *   `src/lib/cognito.ts`) e o backend é um Lambda/API Gateway externo —
  *   não há backend local para os testes E2E baterem. Os specs devem
@@ -56,7 +60,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: origem,
     trace: 'on-first-retry',
   },
   projects: [
@@ -66,8 +70,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
+    command: `npm run dev -- --port ${porta}`,
+    url: origem,
+    // Nunca reaproveita: com a porta ocupada o e2e falha em vez de testar o processo errado.
+    reuseExistingServer: false,
   },
 });
