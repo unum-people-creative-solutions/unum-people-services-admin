@@ -100,6 +100,12 @@ Desde as métricas de visitas (frente E), o formulário tem o checkbox **Contar 
 
 Na conta (Gestão de Tenants), a seção "Sites (LP Builder)" tem **Ver prévia** depois de **Ver config**. Ela abre um diálogo (`SitePreviaDialog.tsx`) com a página desenhada pelo lp-builder, inclusive antes do pagamento ("· ainda não está no ar"): Celular (390) e Computador (1280, escalado para caber), Publicada e Rascunho. A página vem de `GET /admin/tenants/{id}/sites/{site_id}/previa` (só operador) e vai ao iframe `{NEXT_PUBLIC_CONFIGURADOR_URL || 'https://unumpeople.app'}/visor-operador` por `postMessage`, com `targetOrigin` exato e só depois do `lp-visor-operador-pronto` dessa origem. Erro da API ou visor sem resposta em 10 s: "Não foi possível abrir a prévia. Tente de novo." O lp-builder precisa ter a origem do admin em `NEXT_PUBLIC_ORIGENS_DO_OPERADOR`.
 
+## E2E (Playwright)
+
+`npm run test:e2e` sobe o `next dev` na porta 3400 e roda os specs de `e2e/` contra ele. `E2E_DEV_PORT`, lida do ambiente do processo (não do `.env`), troca a porta (inteiro de 1024 a 65535, fora de 3000 e 3150; valor inválido faz a execução falhar antes de subir o servidor). Com a porta ocupada a execução falha: o e2e não reaproveita servidor que já esteja lá.
+
+`npm run test:e2e:real` continua na porta 3000, porque a API real só aceita essa origem no CORS.
+
 ## Getting Started
 
 First, run the development server:
