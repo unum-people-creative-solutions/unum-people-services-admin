@@ -34,9 +34,11 @@ function loadDotEnv(file: string) {
   }
 }
 
+// A porta vem só do ambiente do processo: é lida antes do `.env`, que não a define.
+const porta = portaDoE2E();
+
 loadDotEnv('.env');
 
-const porta = portaDoE2E();
 const origem = `http://localhost:${porta}`;
 
 /**

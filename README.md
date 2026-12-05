@@ -102,7 +102,7 @@ Na conta (Gestão de Tenants), a seção "Sites (LP Builder)" tem **Ver prévia*
 
 ## E2E (Playwright)
 
-`npm run test:e2e` sobe o `next dev` na porta 3400 e roda os specs de `e2e/` contra ele. `E2E_DEV_PORT` troca a porta (inteiro de 1024 a 65535, fora de 3000 e 3150; valor inválido faz a execução falhar antes de subir o servidor). Com a porta ocupada a execução falha: o e2e não reaproveita servidor que já esteja lá.
+`npm run test:e2e` sobe o `next dev` na porta 3400 e roda os specs de `e2e/` contra ele. `E2E_DEV_PORT`, lida do ambiente do processo (não do `.env`), troca a porta (inteiro de 1024 a 65535, fora de 3000 e 3150; valor inválido faz a execução falhar antes de subir o servidor). Com a porta ocupada a execução falha: o e2e não reaproveita servidor que já esteja lá.
 
 `npm run test:e2e:real` continua na porta 3000, porque a API real só aceita essa origem no CORS.
 

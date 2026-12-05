@@ -9,7 +9,26 @@ type ConfigDoE2E = {
   webServer: { url: string; command: string; reuseExistingServer: boolean }
 }
 
-async function carregarConfig(env: Record<string, string | undefined>): Promise<ConfigDoE2E> {
+const arquivoDotEnv = path.join(raiz, '.env')
+
+/**
+ * Carrega o `playwright.config` com `env` no processo. O `.env` real da máquina
+ * nunca é lido: sem `dotEnv` ele não existe; com `dotEnv` tem esse conteúdo.
+ */
+async function carregarConfig(
+  env: Record<string, string | undefined>,
+  dotEnv?: string,
+): Promise<ConfigDoE2E> {
+  vi.restoreAllMocks()
+  const existsSync = fs.existsSync
+  const readFileSync = fs.readFileSync
+  vi.spyOn(fs, 'existsSync').mockImplementation((arquivo) =>
+    arquivo === arquivoDotEnv ? dotEnv !== undefined : existsSync(arquivo),
+  )
+  vi.spyOn(fs, 'readFileSync').mockImplementation(((arquivo: fs.PathOrFileDescriptor, opcoes?: unknown) =>
+    arquivo === arquivoDotEnv && dotEnv !== undefined
+      ? dotEnv
+      : readFileSync(arquivo, opcoes as BufferEncoding)) as typeof fs.readFileSync)
   vi.resetModules()
   for (const chave of ['E2E_DEV_PORT', 'CI']) vi.stubEnv(chave, undefined as unknown as string)
   for (const [chave, valor] of Object.entries(env)) {
@@ -30,12 +49,15 @@ describe('porta do e2e do admin', () => {
     vi.unstubAllEnvs()
   })
   afterEach(() => {
+    vi.restoreAllMocks()
     vi.unstubAllEnvs()
   })
 
   it('sem E2E_DEV_PORT, ausente ou vazia, o playwright.config usa 3400 no baseURL, na url do webServer e no --port', async () => {
     esperarPorta(await carregarConfig({}), 3400)
     esperarPorta(await carregarConfig({ E2E_DEV_PORT: '' }), 3400)
+    // A porta vem do ambiente do processo, não do `.env`.
+    esperarPorta(await carregarConfig({}, 'E2E_DEV_PORT=4460\n'), 3400)
   })
 
   it('com E2E_DEV_PORT=4430, com e sem CI, o playwright.config usa 4430 no baseURL, na url do webServer e no --port', async () => {
