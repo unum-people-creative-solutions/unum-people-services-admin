@@ -22,7 +22,7 @@ async function carregarConfig(env: Record<string, string | undefined>): Promise<
 function esperarPorta(config: ConfigDoE2E, porta: number) {
   expect(config.use.baseURL).toBe(`http://localhost:${porta}`)
   expect(config.webServer.url).toBe(`http://localhost:${porta}`)
-  expect(config.webServer.command).toContain(`--port ${porta}`)
+  expect(config.webServer.command).toBe(`npm run dev -- --port ${porta}`)
 }
 
 describe('porta do e2e do admin', () => {
