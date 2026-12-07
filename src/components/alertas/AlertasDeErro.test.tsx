@@ -82,7 +82,18 @@ describe('AlertasDeErro (RF-EM-21)', () => {
     render(<AlertasDeErro />);
     expect(await screen.findByRole('button', { name: /ativar alertas$/i })).toBeEnabled();
     expect(screen.queryByRole('button', { name: /alertas de erro/i })).not.toBeInTheDocument();
-    expect(screen.getByText(/erros do sistema e recusas da IA/i)).toBeInTheDocument();
+  });
+
+  it('sem inscrição: o aviso do cartão termina em erros do sistema.', async () => {
+    render(<AlertasDeErro />);
+    await screen.findByRole('button', { name: /ativar alertas$/i });
+    expect(screen.getByText(/erros do sistema\.$/i)).toBeInTheDocument();
+  });
+
+  it('sem inscrição: o cartão não promete recusas da IA', async () => {
+    render(<AlertasDeErro />);
+    await screen.findByRole('button', { name: /ativar alertas$/i });
+    expect(screen.queryByText(/recusas da IA/i)).toBeNull();
   });
 
   it('ao clicar: pede permissão, registra o SW, inscreve com a VAPID pública e manda endpoint e keys à API', async () => {
