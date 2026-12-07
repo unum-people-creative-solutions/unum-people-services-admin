@@ -87,7 +87,7 @@ describe('AlertasDeErro (RF-EM-21)', () => {
   it('sem inscrição: o aviso do cartão termina em erros do sistema.', async () => {
     render(<AlertasDeErro />);
     await screen.findByRole('button', { name: /ativar alertas$/i });
-    expect(screen.getByText(/erros do sistema\.$/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Avisos no navegador sobre erros do sistema\.$/i)).toBeInTheDocument();
   });
 
   it('sem inscrição: o cartão não promete recusas da IA', async () => {
