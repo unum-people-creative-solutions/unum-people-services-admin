@@ -93,7 +93,7 @@ describe('AlertasDeErro (RF-EM-21)', () => {
   it('sem inscrição: o cartão não promete recusas da IA', async () => {
     render(<AlertasDeErro />);
     await screen.findByRole('button', { name: /ativar alertas$/i });
-    expect(screen.queryByText(/recusas da IA/i)).toBeNull();
+    expect(screen.queryByText(/recusas? d[ae] IA/i)).toBeNull();
   });
 
   it('ao clicar: pede permissão, registra o SW, inscreve com a VAPID pública e manda endpoint e keys à API', async () => {
