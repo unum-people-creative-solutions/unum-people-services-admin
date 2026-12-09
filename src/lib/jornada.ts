@@ -58,6 +58,19 @@ const ROTULOS_EVENTOS: Record<string, string> = {
   lp_ia_pedido_enviado: 'IA: pediu mudança',
   lp_ia_mudancas_vistas: 'IA: viu as mudanças',
   lp_ia_sem_mudancas: 'IA: resposta sem mudança',
+  // crm-demonstracao-painel S1: os 12 eventos da demonstração do CRM (nome sem o prefixo "lp_", tech-design §2).
+  crm_demo_aberta: 'Abriu a demonstração',
+  crm_demo_lead_criado: 'Criou um lead',
+  crm_demo_card_movido: 'Moveu um card',
+  crm_demo_ficha_aberta: 'Abriu a ficha de um lead',
+  crm_demo_venda_registrada: 'Registrou uma venda',
+  crm_demo_historico_registrado: 'Registrou no histórico',
+  crm_demo_atividade_criada: 'Criou uma atividade',
+  crm_demo_agendado: 'Agendou um lead',
+  crm_demo_funil_salvo: 'Salvou o funil',
+  crm_demo_integracao_aberta: 'Abriu uma integração desligada',
+  crm_demo_recomecada: 'Recomeçou a demonstração',
+  crm_demo_planos: 'Foi aos planos pela demonstração',
   lp_ia_mudancas_aplicadas: 'IA: aplicou',
   lp_ia_fora_do_escopo: 'IA: pedido fora do assunto',
   lp_ia_convite_exibido: 'IA: viu o convite para contratar',
@@ -132,6 +145,8 @@ export const ROTULOS_CLIQUE: Record<string, string> = {
   blog_plano: 'Blog: ver o plano',
   crm_conhecer: 'CRM: conhecer',
   crm_plano: 'CRM: ver o plano',
+  // crm-demonstracao-painel S1: "Experimentar o CRM" (home e página de produto do CRM).
+  crm_demo: 'Experimentar o CRM',
   pergunta_abrir: 'Abriu uma pergunta',
   fechamento_montar: 'Fechamento: botão principal',
   // oferta-e-primeira-tela OF-306: botão fixo da home no celular.
@@ -164,7 +179,7 @@ export const SECOES_DA_PAGINA: Record<PaginaDeEntrada, readonly string[]> = {
 // RF-3-14 "Botões de cada página", na ordem da tabela de cliques (a do desempate).
 const BOTOES_INICIO = [
   'hero_montar', 'hero_planos', 'galeria_modelo', 'galeria_aparelho', 'galeria_montar', 'vantagens_montar',
-  'plano_escolher', 'blog_conhecer', 'blog_plano', 'crm_conhecer', 'crm_plano', 'pergunta_abrir',
+  'plano_escolher', 'blog_conhecer', 'blog_plano', 'crm_conhecer', 'crm_plano', 'crm_demo', 'pergunta_abrir',
   'fechamento_montar', 'fixo_montar', 'minha_conta', 'rodape_email', 'rodape_termos', 'rodape_privacidade', 'rodape_ajuda',
   // jornada-fluxo-atual RF-JF-07: "Continuar editando" (home com rascunho).
   'hero_continuar', 'fixo_continuar',
@@ -178,10 +193,13 @@ const BOTOES_PRODUTO = [
   'hero_continuar',
 ] as const;
 
+// O "Experimentar o CRM" existe só na página de produto do CRM, ao lado de "Plano: conhecer o CRM".
+const BOTOES_CRM = BOTOES_PRODUTO.flatMap((nome) => (nome === 'produto_crm' ? [nome, 'crm_demo'] : [nome]));
+
 export const BOTOES_DA_PAGINA: Record<PaginaDeEntrada, readonly string[]> = {
   inicio: BOTOES_INICIO,
   saude: BOTOES_PRODUTO,
-  crm: BOTOES_PRODUTO,
+  crm: BOTOES_CRM,
   blog: BOTOES_PRODUTO,
 };
 
@@ -217,6 +235,7 @@ export const ROTULOS_ROTA: Record<string, string> = {
   '/': 'Início',
   '/saude': 'Saúde',
   '/crm': 'CRM',
+  '/demo': 'Demonstração do CRM',
   '/blog': 'Blog',
   '/configurar': 'Escolha do modelo',
   '/configurar/editar': 'Editor',
@@ -1082,6 +1101,8 @@ const PREFIXOS_DE_USO_QUE_NAO_SAO_DO_EDITOR = [
   PREFIXO_FAIXA_DO_TOKEN,
   'lp_campo_janela_',
   'lp_clique_janela_exemplo',
+  // crm-demonstracao-painel S1: a demonstração do CRM não é uso do editor.
+  'crm_demo_',
 ];
 
 export function usouOEditor(usos: readonly string[]): boolean {
