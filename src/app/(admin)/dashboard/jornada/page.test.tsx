@@ -815,6 +815,7 @@ describe('Página Jornada: Páginas de entrada', () => {
       'titulo-paginas-entrada',
       'titulo-motivos-reserva', // medicao-de-mercado M2 (RF-MM-2d): o cartão novo na mesma grade
       'titulo-janela-campo-a-campo', // medicao-de-mercado M4 (RF-MM-48): o cartão ao lado
+      'titulo-demo-do-crm', // crm-demonstracao-painel JDM-12: o cartão na mesma grade
       'titulo-uso-do-tools', // medicao-de-uso RF-MU-08: depois da grade, antes das visitas
       'titulo-modelos-da-jornada', // opiniao-e-modelos RF-OM-08: depois do Tools, antes das visitas
       'titulo-cores-da-jornada',
