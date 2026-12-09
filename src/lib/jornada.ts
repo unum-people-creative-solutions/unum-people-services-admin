@@ -953,6 +953,18 @@ export function calcularUso(funil: FunilJornada, filtro: FiltroJornada): Record<
   return uso;
 }
 
+// crm-demonstracao-painel S2 (JDM-12): quantos visitantes abriram a demonstração do CRM e quantos foram aos
+// planos a partir dela, com os mesmos filtros.
+export interface DadosDaDemoCrm {
+  abriram: number;
+  foramAosPlanos: number;
+}
+
+export function calcularDemoCrm(funil: FunilJornada, filtro: FiltroJornada): DadosDaDemoCrm {
+  const uso = calcularUso(funil, filtro);
+  return { abriram: uso['crm_demo_aberta'] ?? 0, foramAosPlanos: uso['crm_demo_planos'] ?? 0 };
+}
+
 // spec-3-leitura RF-3-13: visitas por página e evento (sem "lp_"), com os mesmos filtros.
 export function calcularLeitura(
   funil: FunilJornada,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { EventoJornada } from '@/types/jornada';
-import { BOTOES_DA_PAGINA, ROTULOS_CLIQUE, rotuloDaRota, rotuloDoEvento, usouOEditor } from './jornada';
+import type { EventoJornada, FunilJornada } from '@/types/jornada';
+import { BOTOES_DA_PAGINA, ROTULOS_CLIQUE, calcularDemoCrm, rotuloDaRota, rotuloDoEvento, usouOEditor } from './jornada';
 
 // crm-demonstracao-painel S1 (rótulos e selo).
 const EVENTOS_DA_DEMO: ReadonlyArray<[string, string]> = [
@@ -57,5 +57,21 @@ describe('crm-demonstração: rótulos e selo', () => {
   it('C10 usouOEditor continua acendendo com um uso do editor ao lado da demo', () => {
     expect(usouOEditor(['crm_demo_lead_criado', 'lp_menu_tema'])).toBe(true);
     expect(usouOEditor(['lp_menu_tema'])).toBe(true);
+  });
+
+  it('C13 as contagens da demo somam as linhas e respeitam o filtro', () => {
+    const funil: FunilJornada = {
+      etapas: [],
+      uso: [
+        { evento: 'crm_demo_aberta', aparelho: 'celular', origem: 'direto', visitas: 1 },
+        { evento: 'crm_demo_aberta', aparelho: 'computador', origem: 'direto', visitas: 1 },
+        { evento: 'crm_demo_planos', aparelho: 'celular', origem: 'direto', visitas: 1 },
+      ],
+      pagou: [],
+      leitura: [],
+    };
+    expect(calcularDemoCrm(funil, { origem: 'todas', aparelho: 'todos' })).toEqual({ abriram: 2, foramAosPlanos: 1 });
+    expect(calcularDemoCrm(funil, { origem: 'todas', aparelho: 'celular' }).abriram).toBe(1);
+    expect(calcularDemoCrm(funil, { origem: 'todas', aparelho: 'computador' }).foramAosPlanos).toBe(0);
   });
 });
