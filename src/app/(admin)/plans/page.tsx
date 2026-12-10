@@ -81,14 +81,16 @@ export default function PlansPage() {
     plano_anual: '',
     ia_teto_diario_centavos: '',
     metricas_de_visitas: false,
+    gratuito: false,
   };
 
-  const { register, handleSubmit, reset, control, formState: { errors } } = useForm<PlanFormValues>({
+  const { register, handleSubmit, reset, control, setValue, formState: { errors } } = useForm<PlanFormValues>({
     defaultValues: defaultPlanValues,
   });
 
   const cycle = useWatch({ control, name: 'cycle' });
   const product = useWatch({ control, name: 'product' });
+  const gratuito = useWatch({ control, name: 'gratuito' });
   const isAnual = cycle === 'anual';
   const isLandingPage = product === 'landing-page';
 
@@ -156,6 +158,7 @@ export default function PlansPage() {
       plano_anual: plan.plano_anual ?? '',
       ia_teto_diario_centavos: plan.ia_teto_diario_centavos ? String(plan.ia_teto_diario_centavos) : '',
       metricas_de_visitas: plan.metricas_de_visitas ?? false,
+      gratuito: plan.gratuito ?? false,
     });
     setIsDrawerOpen(true);
   };
@@ -181,7 +184,15 @@ export default function PlansPage() {
       ia_teto_diario_centavos: parseTetoIa(data.ia_teto_diario_centavos),
       // metricas-de-visitas MV-80: sempre presente (o PUT substitui o item).
       metricas_de_visitas: Boolean(data.metricas_de_visitas),
+      // blog-gratuito BGR-41: sempre presente (o PUT substitui o item).
+      gratuito: Boolean(data.gratuito),
     };
+    if (payload.gratuito) {
+      // Plano gratuito não tem valor nem ciclo de cobrança.
+      payload.activation_fee = 0;
+      payload.monthly_value = 0;
+      payload.cycle = 'mensal';
+    }
     if (payload.cycle === 'anual') {
       payload.monthly_value = 0;
     }
@@ -270,9 +281,25 @@ export default function PlansPage() {
                   <label htmlFor="selo" className="block text-sm font-semibold mb-1">Selo (opcional)</label>
                   <input id="selo" maxLength={30} {...register('selo')} className="w-full border p-2 rounded" placeholder="ex: Mais escolhido" />
                 </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="gratuito"
+                    {...register('gratuito', {
+                      onChange: (e) => {
+                        if (e.target.checked) {
+                          setValue('activation_fee', 0);
+                          setValue('monthly_value', 0);
+                          setValue('cycle', 'mensal');
+                        }
+                      },
+                    })}
+                  />
+                  <label htmlFor="gratuito" className="text-sm font-semibold">Plano gratuito</label>
+                </div>
                 <div>
                   <label htmlFor="cycle" className="block text-sm font-semibold mb-1">Ciclo</label>
-                  <select id="cycle" {...register('cycle')} className="w-full border p-2 rounded">
+                  <select id="cycle" disabled={Boolean(gratuito)} {...register('cycle')} className="w-full border p-2 rounded">
                     <option value="mensal">Mensal</option>
                     <option value="anual">Anual</option>
                   </select>
@@ -322,7 +349,7 @@ export default function PlansPage() {
                     <Controller
                       name="activation_fee"
                       control={control}
-                      rules={{ validate: (v) => v > 0 || 'Obrigatório' }}
+                      rules={{ validate: (v, form) => form.gratuito || v > 0 || 'Obrigatório' }}
                       render={({ field }) => (
                         <CurrencyInputBR
                           id="activation_fee"
@@ -330,6 +357,7 @@ export default function PlansPage() {
                           value={field.value}
                           onChange={field.onChange}
                           onBlur={field.onBlur}
+                          disabled={Boolean(gratuito)}
                           className="w-full pl-9 pr-4 py-2 border rounded"
                         />
                       )}
@@ -342,7 +370,7 @@ export default function PlansPage() {
                       <Controller
                         name="monthly_value"
                         control={control}
-                        rules={{ validate: (v) => v > 0 || 'Obrigatório' }}
+                        rules={{ validate: (v, form) => form.gratuito || v > 0 || 'Obrigatório' }}
                         render={({ field }) => (
                           <CurrencyInputBR
                             id="monthly_value"
@@ -350,6 +378,7 @@ export default function PlansPage() {
                             value={field.value}
                             onChange={field.onChange}
                             onBlur={field.onBlur}
+                            disabled={Boolean(gratuito)}
                             className="w-full pl-9 pr-4 py-2 border rounded"
                           />
                         )}
@@ -453,9 +482,13 @@ export default function PlansPage() {
             <div key={plan.slug} className="border p-4 rounded-xl flex flex-col justify-between gap-4">
               <div>
                 <h3>{plan.nome}</h3>
-                <p className="text-xs text-slate-500">
-                  Taxa de ativação: R$ {(plan.activation_fee ?? 0).toLocaleString('pt-BR')} · Mensalidade: R$ {(plan.monthly_value ?? 0).toLocaleString('pt-BR')}
-                </p>
+                {plan.gratuito ? (
+                  <p className="text-xs text-slate-500">Gratuito</p>
+                ) : (
+                  <p className="text-xs text-slate-500">
+                    Taxa de ativação: R$ {(plan.activation_fee ?? 0).toLocaleString('pt-BR')} · Mensalidade: R$ {(plan.monthly_value ?? 0).toLocaleString('pt-BR')}
+                  </p>
+                )}
                 <p className="text-xs text-slate-500">
                   Usuários: {plan.max_usuarios ? plan.max_usuarios : 'sem limite'}
                 </p>
