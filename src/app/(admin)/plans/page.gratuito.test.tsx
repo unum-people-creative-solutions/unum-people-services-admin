@@ -48,6 +48,8 @@ const PLANOS = {
     plano('falso', 'Plano Falso', { gratuito: false }),
     plano('antigo', 'Plano Antigo'),
     plano('pago_anual', 'Plano Pago Anual', { cycle: 'anual', activation_fee: 149, monthly_value: 0 }),
+    plano('pareado', 'Plano Pareado', { plano_anual: 'pago_anual' }),
+    plano('livre_incoerente', 'Plano Livre Incoerente', { gratuito: true, cycle: 'anual', plano_anual: 'pago_anual', activation_fee: 14.9, monthly_value: 14.9 }),
   ],
   inactive: [] as Plan[],
 }
@@ -106,6 +108,7 @@ function preencherBasico() {
 const opcao = () => screen.getByRole('checkbox', { name: OPCAO })
 const taxa = () => screen.getByLabelText('Taxa de Adesão')
 const mensalidade = () => screen.getByLabelText('Mensalidade')
+const par = () => screen.getByRole('combobox', { name: 'Plano anual do mesmo degrau' })
 const ciclo = () => screen.getByRole('combobox', { name: 'Ciclo' })
 const salvar = () => fireEvent.click(screen.getByRole('button', { name: 'Salvar Plano' }))
 
@@ -268,6 +271,44 @@ describe('Planos — plano gratuito', () => {
     const [put] = escritas()
     expect(put.corpo.cycle).toBe('mensal')
     expect(put.corpo.gratuito).toBe(true)
+  })
+
+  test('marcar num plano pareado deixa o plano anual vazio e desligado', async () => {
+    await editar('Plano Pareado')
+    expect(par()).toHaveValue('pago_anual')
+    expect(par()).toBeEnabled()
+    fireEvent.click(opcao())
+    await waitFor(() => expect(par()).toBeDisabled())
+    expect(par()).toHaveValue('')
+    salvar()
+    await waitFor(() => expect(escritas()).toHaveLength(1))
+    const [put] = escritas()
+    expect(put.corpo.gratuito).toBe(true)
+    expect(put.corpo.plano_anual).toBe('')
+  })
+
+  test('desmarcar libera o plano anual', async () => {
+    await editar('Plano Pareado')
+    fireEvent.click(opcao())
+    await waitFor(() => expect(par()).toBeDisabled())
+    fireEvent.click(opcao())
+    await waitFor(() => expect(par()).toBeEnabled())
+    fireEvent.change(par(), { target: { value: 'pago_anual' } })
+    expect(par()).toHaveValue('pago_anual')
+  })
+
+  test('plano gratuito lido com ciclo, par e valores incoerentes abre desmarcado e zerado', async () => {
+    await editar('Plano Livre Incoerente')
+    expect(opcao()).toBeChecked()
+    expect(ciclo()).toHaveValue('mensal')
+    expect(par()).toHaveValue('')
+    expect(taxa()).toHaveValue('0,00')
+    expect(mensalidade()).toHaveValue('0,00')
+    salvar()
+    await waitFor(() => expect(escritas()).toHaveLength(1))
+    const [put] = escritas()
+    expect(put.corpo.plano_anual).toBe('')
+    expect(put.corpo.cycle).toBe('mensal')
   })
 
   test('desmarcar libera o ciclo', async () => {

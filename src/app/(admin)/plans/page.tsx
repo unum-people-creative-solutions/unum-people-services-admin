@@ -142,11 +142,11 @@ export default function PlansPage() {
       slug: plan.slug,
       nome: plan.nome,
       descricao: plan.descricao,
-      activation_fee: plan.activation_fee,
-      monthly_value: plan.monthly_value,
+      activation_fee: plan.gratuito ? 0 : plan.activation_fee,
+      monthly_value: plan.gratuito ? 0 : plan.monthly_value,
       included_services: plan.included_services,
       is_active: plan.is_active,
-      cycle: plan.cycle,
+      cycle: plan.gratuito ? 'mensal' : plan.cycle,
       term_id: plan.term_id ?? '',
       product: plan.product || 'plataforma',
       pages_included: plan.pages_included ?? 0,
@@ -155,7 +155,7 @@ export default function PlansPage() {
       selo: plan.selo ?? '',
       sem_marca: plan.sem_marca ?? false,
       sem_dominio_proprio: plan.sem_dominio_proprio ?? false,
-      plano_anual: plan.plano_anual ?? '',
+      plano_anual: plan.gratuito ? '' : (plan.plano_anual ?? ''),
       ia_teto_diario_centavos: plan.ia_teto_diario_centavos ? String(plan.ia_teto_diario_centavos) : '',
       metricas_de_visitas: plan.metricas_de_visitas ?? false,
       gratuito: plan.gratuito ?? false,
@@ -179,7 +179,7 @@ export default function PlansPage() {
       sem_marca: Boolean(data.sem_marca),
       sem_dominio_proprio: Boolean(data.sem_dominio_proprio),
       // OF-303: o par anual só vale no mensal; o anual envia ''.
-      plano_anual: data.cycle === 'anual' ? '' : (data.plano_anual ?? ''),
+      plano_anual: data.cycle === 'anual' || data.gratuito ? '' : (data.plano_anual ?? ''),
       // Sempre presente pelo mesmo motivo dos destaques: o PUT substitui o item.
       ia_teto_diario_centavos: parseTetoIa(data.ia_teto_diario_centavos),
       // metricas-de-visitas MV-80: sempre presente (o PUT substitui o item).
@@ -291,6 +291,7 @@ export default function PlansPage() {
                           setValue('activation_fee', 0);
                           setValue('monthly_value', 0);
                           setValue('cycle', 'mensal');
+                          setValue('plano_anual', '');
                         }
                       },
                     })}
@@ -407,7 +408,7 @@ export default function PlansPage() {
                 {!isAnual && (
                   <div>
                     <label htmlFor="plano_anual" className="block text-sm font-semibold mb-1">Plano anual do mesmo degrau</label>
-                    <select id="plano_anual" aria-describedby="plano_anual_ajuda" {...register('plano_anual')} className="w-full border p-2 rounded">
+                    <select id="plano_anual" aria-describedby="plano_anual_ajuda" disabled={Boolean(gratuito)} {...register('plano_anual')} className="w-full border p-2 rounded">
                       <option value="">Sem plano anual</option>
                       {parForaDasOpcoes && (
                         <option value={parForaDasOpcoes}>{`${parForaDasOpcoes} (não encontrado)`}</option>
