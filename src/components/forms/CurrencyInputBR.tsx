@@ -26,11 +26,12 @@ interface CurrencyInputBRProps {
   onChange: (value: number) => void;
   onBlur?: () => void;
   readOnly?: boolean;
+  disabled?: boolean;
   className?: string;
 }
 
 export const CurrencyInputBR = forwardRef<HTMLInputElement, CurrencyInputBRProps>(
-  ({ id, name, value, onChange, onBlur, readOnly, className }, ref) => {
+  ({ id, name, value, onChange, onBlur, readOnly, disabled, className }, ref) => {
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
       onChange(digitsToReais(e.target.value));
     };
@@ -47,6 +48,7 @@ export const CurrencyInputBR = forwardRef<HTMLInputElement, CurrencyInputBRProps
           type="text"
           inputMode="decimal"
           readOnly={readOnly}
+          disabled={disabled}
           value={formatBRL(value)}
           onChange={handleChange}
           onBlur={onBlur}

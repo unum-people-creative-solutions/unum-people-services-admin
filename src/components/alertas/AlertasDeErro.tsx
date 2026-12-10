@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Bell, BellOff } from 'lucide-react';
 import { alertasService } from '@/services/alertasService';
 
-// Push de alertas (erros do sistema e recusas da IA) só no navegador (RF-EM-20/21): sem manifest nem
+// Push de alertas (erros do sistema) só no navegador (RF-EM-20/21): sem manifest nem
 // instalação. A chave pública VAPID vem de NEXT_PUBLIC_VAPID_KEY, a mesma do CRM.
 type Estado = 'carregando' | 'sem-suporte' | 'negada' | 'inativo' | 'ativo';
 
@@ -140,7 +140,7 @@ export function AlertasDeErro() {
         </button>
       )}
       {estado === 'inativo' && (
-        <p className="text-slate-500">Avisos no navegador sobre erros do sistema e recusas da IA.</p>
+        <p className="text-slate-500">Avisos no navegador sobre erros do sistema.</p>
       )}
       {estado === 'ativo' && (
         <div className="flex items-center gap-3">

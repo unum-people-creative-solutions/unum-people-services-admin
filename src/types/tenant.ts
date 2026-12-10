@@ -44,6 +44,9 @@ export interface Plan {
   // páginas e a tela Visitas no Portal. Ausente em plano gravado antes do
   // campo; a leitura (planService) entrega false.
   metricas_de_visitas?: boolean;
+  // blog-gratuito BGR-41: plano sem valor nem ciclo de cobrança. Ausente em
+  // plano gravado antes do campo; a leitura trata ausente como false.
+  gratuito?: boolean;
 }
 
 export interface Contract {

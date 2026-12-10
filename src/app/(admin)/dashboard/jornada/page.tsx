@@ -14,6 +14,7 @@ import { ModelosDaJornada } from '@/components/jornada/ModelosDaJornada';
 import { OpinioesDaJornada } from '@/components/jornada/OpinioesDaJornada';
 import { MotivosDaReserva } from '@/components/jornada/MotivosDaReserva';
 import { JanelaCampoACampo } from '@/components/jornada/JanelaCampoACampo';
+import { DemoDoCrm } from '@/components/jornada/DemoDoCrm';
 import { PaginasDeEntrada } from '@/components/jornada/PaginasDeEntrada';
 import { VisitasDoPeriodo } from '@/components/jornada/VisitasDoPeriodo';
 import {
@@ -23,6 +24,7 @@ import {
   calcularFunil,
   calcularLeitura,
   calcularUso,
+  calcularDemoCrm,
   calcularJanela,
   consolidarVisitas,
   dividirPelaEntradaComIa,
@@ -190,6 +192,10 @@ export default function JornadaPage() {
   );
   const uso = useMemo(
     () => (funilDoPeriodo ? calcularUso(funilDoPeriodo, filtro) : undefined),
+    [funilDoPeriodo, filtro],
+  );
+  const dadosDaDemo = useMemo(
+    () => (funilDoPeriodo ? calcularDemoCrm(funilDoPeriodo, filtro) : undefined),
     [funilDoPeriodo, filtro],
   );
   const dadosDaJanela = useMemo(
@@ -375,6 +381,9 @@ export default function JornadaPage() {
 
           {/* medicao-de-mercado RF-MM-48: ao lado dos motivos da reserva, mesmos filtros e período. */}
           <JanelaCampoACampo janela={dadosDaJanela} carregando={funilCarregando} erro={funilErro} onTentar={tentarFunil} />
+
+          {/* crm-demonstracao-painel JDM-12: mesma grade, mesmos filtros e período. */}
+          <DemoDoCrm dados={dadosDaDemo} carregando={funilCarregando} erro={funilErro} onTentar={tentarFunil} />
         </div>
 
         {/* medicao-de-uso RF-MU-08: mesmo período da página; os filtros de origem e aparelho não valem aqui. */}

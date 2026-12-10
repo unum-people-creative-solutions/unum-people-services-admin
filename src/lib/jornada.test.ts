@@ -257,6 +257,7 @@ const TABELA_CLIQUES: Record<string, string> = {
   blog_plano: 'Blog: ver o plano',
   crm_conhecer: 'CRM: conhecer',
   crm_plano: 'CRM: ver o plano',
+  crm_demo: 'Experimentar o CRM',
   pergunta_abrir: 'Abriu uma pergunta',
   fechamento_montar: 'Fechamento: botão principal',
   fixo_montar: 'Botão fixo (celular): montar', // OF-306
@@ -302,7 +303,7 @@ describe('rótulos da leitura (RF-3-14)', () => {
   it('botões de cada página, na ordem da tabela de cliques (desempate)', () => {
     const inicio = [
       'hero_montar', 'hero_planos', 'galeria_modelo', 'galeria_aparelho', 'galeria_montar', 'vantagens_montar',
-      'plano_escolher', 'blog_conhecer', 'blog_plano', 'crm_conhecer', 'crm_plano', 'pergunta_abrir',
+      'plano_escolher', 'blog_conhecer', 'blog_plano', 'crm_conhecer', 'crm_plano', 'crm_demo', 'pergunta_abrir',
       'fechamento_montar', 'fixo_montar', 'minha_conta', 'rodape_email', 'rodape_termos', 'rodape_privacidade', 'rodape_ajuda',
       // jornada-fluxo-atual RF-JF-07: leitura da home (ler_inicio_clique_*), depois dos da tabela de antes.
       'hero_continuar', 'fixo_continuar',
@@ -313,7 +314,12 @@ describe('rótulos da leitura (RF-3-14)', () => {
       // L-02: o "Continuar editando" do topo existe também em Saúde, CRM e Blog (HeroProduto); o fixo é só da home.
       'hero_continuar',
     ];
-    expect(BOTOES_DA_PAGINA).toEqual({ inicio, saude: produto, crm: produto, blog: produto });
+    expect(BOTOES_DA_PAGINA).toEqual({
+      inicio,
+      saude: produto,
+      crm: produto.flatMap((nome) => (nome === 'produto_crm' ? [nome, 'crm_demo'] : [nome])),
+      blog: produto,
+    });
   });
 
   it('linhas de rolagem e de tempo (RF-3-13)', () => {
@@ -475,6 +481,7 @@ const TABELA_ROTAS: Record<string, string> = {
   '/': 'Início',
   '/saude': 'Saúde',
   '/crm': 'CRM',
+  '/demo': 'Demonstração do CRM',
   '/blog': 'Blog',
   '/configurar': 'Escolha do modelo',
   '/configurar/editar': 'Editor',
@@ -612,7 +619,7 @@ const TABELA_SECOES_PREVIA: Record<string, string> = {
 };
 
 describe('rótulos do configurador (RF-4-28, CA-4-24)', () => {
-  it('tabelas completas e na ordem da spec (48 cliques com os 2 da B1, os 3 da A2, os 3 da gaveta de jornada-fluxo-atual, o da janela de medicao-de-mercado e os 2 do link quebrado, 51 erros com os 8 da A2, o 1 de ia-montagem-parcial e o do link quebrado, 13 seções, 9 rotas)', () => {
+  it('tabelas completas e na ordem da spec (48 cliques com os 2 da B1, os 3 da A2, os 3 da gaveta de jornada-fluxo-atual, o da janela de medicao-de-mercado e os 2 do link quebrado, 51 erros com os 8 da A2, o 1 de ia-montagem-parcial e o do link quebrado, 13 seções, 10 rotas)', () => {
     expect(Object.keys(TABELA_CLIQUES_CONFIGURADOR)).toHaveLength(48);
     expect(Object.keys(TABELA_ERROS)).toHaveLength(51);
     expect(Object.keys(TABELA_SECOES_PREVIA)).toHaveLength(13);
