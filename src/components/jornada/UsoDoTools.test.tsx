@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ResumoToolsUso, TotaisDaFerramenta } from '@/types/toolsUso';
+import type { ResumoToolsUso } from '@/types/toolsUso';
 import { UsoDoTools } from './UsoDoTools';
 // Resposta real de GET /admin/dashboard/tools-uso (api), copiada sem edição (L-071).
 import fixtureToolsUso from '@/services/__fixtures__/tools-uso-resposta.json';
@@ -32,14 +32,6 @@ function renderizar(
   return screen.getByRole('region', { name: 'Uso do Tools' });
 }
 
-function removedor(extra: Partial<TotaisDaFerramenta> = {}): TotaisDaFerramenta {
-  return { ferramenta: 'removedor-fundo', visita: 0, comecou: 0, resultado: 0, convite: 0, guia: 0, planilha: 0, baixou: 0, ...extra };
-}
-
-function comRemovedor(extra: Partial<TotaisDaFerramenta>): ResumoToolsUso {
-  return { ...resumo, ferramentas: [...resumo.ferramentas, removedor(extra)] };
-}
-
 // Texto das células de uma linha, na ordem das colunas.
 function celulas(linha: HTMLElement) {
   return within(linha).getAllByRole('cell').map((c) => c.textContent);
@@ -67,47 +59,6 @@ describe('UsoDoTools', () => {
     expect(celulas(linha('Quais serviços compensam'))).toEqual(['2', '0', '0', '0', '0', '1', '—']);
     expect(celulas(linha('Gerador de QR code'))).toEqual(['0', '0', '0', '0', '0', '—', '5']);
     expect(celulas(linha('Gerador de link do WhatsApp'))).toEqual(['0', '0', '0', '0', '0', '—', '4']);
-  });
-
-  it('removedor de fundo: 12 visitas e 3 em "Copiaram ou baixaram", lidos pelo cabeçalho da coluna', () => {
-    const secao = renderizar({ dados: comRemovedor({ visita: 12, baixou: 3 }) });
-    const cabecalhos = within(secao).getAllByRole('columnheader').map((c) => c.textContent);
-    const linha = within(secao).getByRole('row', { name: /^Removedor de fundo/ });
-    const valores = celulas(linha);
-    expect(valores[cabecalhos.indexOf('Visitas') - 1]).toBe('12');
-    expect(valores[cabecalhos.indexOf('Copiaram ou baixaram') - 1]).toBe('3');
-    expect(valores).toEqual(['12', '0', '0', '0', '0', '—', '3']);
-  });
-
-  it('a linha "Removedor de fundo" vem depois da linha "Gerador de link do WhatsApp"', () => {
-    const secao = renderizar({ dados: comRemovedor({ visita: 12, baixou: 3 }) });
-    const nomes = within(secao).getAllByRole('rowheader').map((c) => c.textContent);
-    expect(nomes.slice(-2)).toEqual(['Gerador de link do WhatsApp', 'Removedor de fundo']);
-  });
-
-  it('removedor de fundo não mostra "Baixaram a planilha", mesmo com planilha na resposta', () => {
-    const secao = renderizar({ dados: comRemovedor({ visita: 1, planilha: 5 }) });
-    const cabecalhos = within(secao).getAllByRole('columnheader').map((c) => c.textContent);
-    const valores = celulas(within(secao).getByRole('row', { name: /^Removedor de fundo/ }));
-    expect(valores[cabecalhos.indexOf('Baixaram a planilha') - 1]).toBe('—');
-    expect(valores).not.toContain('5');
-  });
-
-  it('sem removedor-fundo na resposta mostra só as seis ferramentas, sem erro', () => {
-    const secao = renderizar();
-    expect(within(secao).getAllByRole('rowheader')).toHaveLength(6);
-    expect(within(secao).queryByText('Removedor de fundo')).toBeNull();
-    expect(within(secao).queryByRole('alert')).toBeNull();
-  });
-
-  it('só o removedor com uso mostra a tabela, não o estado vazio', () => {
-    const zerado = resumo.ferramentas.map((f) => ({
-      ...f, visita: 0, comecou: 0, resultado: 0, convite: 0, guia: 0, planilha: 0, baixou: 0,
-    }));
-    const secao = renderizar({ dados: { ...resumo, ferramentas: [...zerado, removedor({ baixou: 3 })], dias: [] } });
-    expect(within(secao).getByRole('table')).toBeInTheDocument();
-    expect(within(secao).getByRole('rowheader', { name: 'Removedor de fundo' })).toBeInTheDocument();
-    expect(within(secao).queryByText('Ainda não há uso do Tools neste período.')).toBeNull();
   });
 
   it('com a tabela dentro de uma área rolável no celular', () => {
