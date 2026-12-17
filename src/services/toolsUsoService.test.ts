@@ -29,11 +29,11 @@ describe('toolsUsoService.resumo', () => {
     const resumo: ResumoToolsUso = await toolsUsoService.resumo('2026-11-20', '2026-11-22');
     expect(resumo).toEqual(fixtureToolsUso);
     expect(Object.keys(resumo)).toEqual(['de', 'ate', 'ferramentas', 'dias']);
-    expect(Object.keys(resumo.ferramentas[0])).toEqual([
-      'ferramenta', 'visita', 'comecou', 'resultado', 'convite', 'guia', 'planilha', 'baixou',
-    ]);
+    for (const f of resumo.ferramentas) {
+      expect(Object.keys(f)).toEqual(['ferramenta', 'visita', 'comecou', 'resultado', 'convite', 'guia', 'planilha', 'baixou']);
+    }
     expect(resumo.ferramentas.map((f) => f.ferramenta)).toEqual([
-      'home', 'quanto-cobrar', 'vale-anunciar', 'servicos-compensam', 'qr-code', 'link-whatsapp',
+      'home', 'quanto-cobrar', 'vale-anunciar', 'servicos-compensam', 'qr-code', 'link-whatsapp', 'link-na-bio', 'cartao-de-visita',
     ]);
     expect(Object.keys(resumo.dias[0])).toEqual(['dia', 'ferramenta', 'evento', 'n']);
   });

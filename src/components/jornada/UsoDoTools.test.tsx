@@ -38,7 +38,7 @@ function celulas(linha: HTMLElement) {
 }
 
 describe('UsoDoTools', () => {
-  it('mostra as seis ferramentas com os rótulos literais e as colunas da spec', () => {
+  it('mostra as oito ferramentas, as duas páginas novas depois do gerador de link do WhatsApp', () => {
     const secao = renderizar();
     const tabela = within(secao).getByRole('table');
     expect(within(tabela).getAllByRole('columnheader').map((c) => c.textContent)).toEqual([
@@ -47,10 +47,11 @@ describe('UsoDoTools', () => {
     const linhas = within(tabela).getAllByRole('row').slice(1);
     expect(linhas.map((l) => within(l).getByRole('rowheader').textContent)).toEqual([
       'Home', 'Quanto cobrar pelo serviço', 'Vale a pena anunciar?', 'Quais serviços compensam', 'Gerador de QR code', 'Gerador de link do WhatsApp',
+      'Link na bio', 'Cartão de visita digital',
     ]);
   });
 
-  it('cada linha traz os números da resposta real; a planilha só existe em serviços e "Copiaram ou baixaram" só nos geradores', () => {
+  it('cada linha traz os números da resposta real', () => {
     const secao = renderizar();
     const linha = (nome: string) => within(secao).getByRole('row', { name: new RegExp(`^${nome.replace('?', '\\?')}`) });
     expect(celulas(linha('Home'))).toEqual(['5', '0', '0', '0', '0', '—', '—']);
@@ -59,6 +60,44 @@ describe('UsoDoTools', () => {
     expect(celulas(linha('Quais serviços compensam'))).toEqual(['2', '0', '0', '0', '0', '1', '—']);
     expect(celulas(linha('Gerador de QR code'))).toEqual(['0', '0', '0', '0', '0', '—', '5']);
     expect(celulas(linha('Gerador de link do WhatsApp'))).toEqual(['0', '0', '0', '0', '0', '—', '4']);
+    expect(celulas(linha('Link na bio'))).toEqual(['3', '0', '0', '0', '0', '—', '—']);
+    expect(celulas(linha('Cartão de visita digital'))).toEqual(['2', '0', '0', '0', '0', '—', '—']);
+  });
+
+  it('com planilha e baixou diferentes de zero na resposta, as duas páginas novas mostram —', () => {
+    const comNumeros: ResumoToolsUso = {
+      ...resumo,
+      ferramentas: resumo.ferramentas.map((f) =>
+        f.ferramenta === 'link-na-bio' || f.ferramenta === 'cartao-de-visita' ? { ...f, planilha: 3, baixou: 4 } : f,
+      ),
+    };
+    const secao = renderizar({ dados: comNumeros });
+    for (const nome of ['Link na bio', 'Cartão de visita digital']) {
+      const cs = celulas(within(secao).getByRole('row', { name: new RegExp(`^${nome}`) }));
+      expect(cs.slice(-2)).toEqual(['—', '—']);
+    }
+  });
+
+  it('ferramenta desconhecida mostra o nome cru da API', () => {
+    const desconhecida = {
+      ...resumo,
+      ferramentas: [{ ...resumo.ferramentas[0], ferramenta: 'nova-ferramenta' }],
+    } as unknown as ResumoToolsUso;
+    const secao = renderizar({ dados: desconhecida });
+    const cabecalhos = within(secao).getAllByRole('rowheader').map((c) => c.textContent);
+    expect(cabecalhos).toEqual(['nova-ferramenta']);
+  });
+
+  it('as linhas seguem a ordem da resposta', () => {
+    const por = (nome: string) => resumo.ferramentas.find((f) => f.ferramenta === nome)!;
+    const trocada: ResumoToolsUso = {
+      ...resumo,
+      ferramentas: [por('cartao-de-visita'), por('link-na-bio'), por('home')],
+    };
+    const secao = renderizar({ dados: trocada });
+    expect(within(secao).getAllByRole('rowheader').map((c) => c.textContent)).toEqual([
+      'Cartão de visita digital', 'Link na bio', 'Home',
+    ]);
   });
 
   it('com a tabela dentro de uma área rolável no celular', () => {
