@@ -52,7 +52,14 @@ describe('UsoDoTools', () => {
   });
 
   it('cada linha traz os números da resposta real', () => {
-    const secao = renderizar();
+    // A resposta real traz as duas páginas novas zeradas; as visitas delas vêm de um resumo local.
+    const comVisitas: ResumoToolsUso = {
+      ...resumo,
+      ferramentas: resumo.ferramentas.map((f) =>
+        f.ferramenta === 'link-na-bio' ? { ...f, visita: 3 } : f.ferramenta === 'cartao-de-visita' ? { ...f, visita: 2 } : f,
+      ),
+    };
+    const secao = renderizar({ dados: comVisitas });
     const linha = (nome: string) => within(secao).getByRole('row', { name: new RegExp(`^${nome.replace('?', '\\?')}`) });
     expect(celulas(linha('Home'))).toEqual(['5', '0', '0', '0', '0', '—', '—']);
     expect(celulas(linha('Quanto cobrar pelo serviço'))).toEqual(['7', '2', '1', '1', '0', '—', '—']);

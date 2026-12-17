@@ -8,8 +8,8 @@
     {"ferramenta": "servicos-compensam", "visita": 2, "comecou": 0, "resultado": 0, "convite": 0, "guia": 0, "planilha": 1, "baixou": 0},
     {"ferramenta": "qr-code", "visita": 0, "comecou": 0, "resultado": 0, "convite": 0, "guia": 0, "planilha": 0, "baixou": 5},
     {"ferramenta": "link-whatsapp", "visita": 0, "comecou": 0, "resultado": 0, "convite": 0, "guia": 0, "planilha": 0, "baixou": 4},
-    {"ferramenta": "link-na-bio", "visita": 3, "comecou": 0, "resultado": 0, "convite": 0, "guia": 0, "planilha": 0, "baixou": 0},
-    {"ferramenta": "cartao-de-visita", "visita": 2, "comecou": 0, "resultado": 0, "convite": 0, "guia": 0, "planilha": 0, "baixou": 0}
+    {"ferramenta": "link-na-bio", "visita": 0, "comecou": 0, "resultado": 0, "convite": 0, "guia": 0, "planilha": 0, "baixou": 0},
+    {"ferramenta": "cartao-de-visita", "visita": 0, "comecou": 0, "resultado": 0, "convite": 0, "guia": 0, "planilha": 0, "baixou": 0}
   ],
   "dias": [
     {"dia": "2026-11-21", "ferramenta": "home", "evento": "visita", "n": 5},

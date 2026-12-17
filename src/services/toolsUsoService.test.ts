@@ -38,6 +38,24 @@ describe('toolsUsoService.resumo', () => {
     expect(Object.keys(resumo.dias[0])).toEqual(['dia', 'ferramenta', 'evento', 'n']);
   });
 
+  it('a fixture é a da API: as duas páginas novas zeradas e cada total igual à soma dos seus dias', () => {
+    const porNome = (nome: string) => fixtureToolsUso.ferramentas.find((f) => f.ferramenta === nome);
+    for (const nome of ['link-na-bio', 'cartao-de-visita']) {
+      expect(porNome(nome)).toEqual({
+        ferramenta: nome, visita: 0, comecou: 0, resultado: 0, convite: 0, guia: 0, planilha: 0, baixou: 0,
+      });
+    }
+    const eventos = ['visita', 'comecou', 'resultado', 'convite', 'guia', 'planilha', 'baixou'] as const;
+    for (const f of fixtureToolsUso.ferramentas) {
+      for (const evento of eventos) {
+        const dosDias = fixtureToolsUso.dias
+          .filter((d) => d.ferramenta === f.ferramenta && d.evento === evento)
+          .reduce((soma, d) => soma + d.n, 0);
+        expect({ ferramenta: f.ferramenta, evento, total: f[evento] }).toEqual({ ferramenta: f.ferramenta, evento, total: dosDias });
+      }
+    }
+  });
+
   it('período inválido (400) rejeita com ApiError e o código da API', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(respostaReal(400, JSON.stringify({ error: 'periodo_invalido' })));
     const erro = await toolsUsoService.resumo('2026-01-01', '2026-11-22').catch((e: unknown) => e);
