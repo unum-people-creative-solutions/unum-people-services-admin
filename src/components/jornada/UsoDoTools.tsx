@@ -19,6 +19,8 @@ const ROTULOS_FERRAMENTA: Record<FerramentaTools, string> = {
   'servicos-compensam': 'Quais serviços compensam',
   'qr-code': 'Gerador de QR code',
   'link-whatsapp': 'Gerador de link do WhatsApp',
+  'link-na-bio': 'Link na bio',
+  'cartao-de-visita': 'Cartão de visita digital',
 };
 
 // A planilha só existe na ferramenta de serviços.
@@ -90,7 +92,7 @@ export function UsoDoTools({ dados, carregando, erro, onTentar, chegaramPeloTool
                     {dados.ferramentas.map((f) => (
                       <tr key={f.ferramenta} className="border-b border-slate-100 last:border-0">
                         <th scope="row" className="py-2 pr-3 font-medium text-slate-700">
-                          {ROTULOS_FERRAMENTA[f.ferramenta]}
+                          {ROTULOS_FERRAMENTA[f.ferramenta] ?? f.ferramenta}
                         </th>
                         {COLUNAS.map((c) => (
                           <td key={c.rotulo} className="px-2 py-2 text-right font-semibold text-slate-900 tabular-nums">
