@@ -11,7 +11,9 @@ export type FerramentaTools =
   | 'link-whatsapp'
   | 'link-na-bio'
   | 'cartao-de-visita'
-  | 'assinatura-email';
+  | 'assinatura-email'
+  | 'orcamento'
+  | 'recibo';
 
 export type EventoTools = 'visita' | 'comecou' | 'resultado' | 'convite' | 'guia' | 'planilha' | 'baixou';
 

@@ -38,7 +38,7 @@ function celulas(linha: HTMLElement) {
 }
 
 describe('UsoDoTools', () => {
-  it('mostra as nove ferramentas, o gerador de assinatura de e-mail depois do cartão de visita digital', () => {
+  it('mostra as onze ferramentas, o gerador de orçamento e o de recibo depois do gerador de assinatura de e-mail', () => {
     const secao = renderizar();
     const tabela = within(secao).getByRole('table');
     expect(within(tabela).getAllByRole('columnheader').map((c) => c.textContent)).toEqual([
@@ -47,7 +47,7 @@ describe('UsoDoTools', () => {
     const linhas = within(tabela).getAllByRole('row').slice(1);
     expect(linhas.map((l) => within(l).getByRole('rowheader').textContent)).toEqual([
       'Home', 'Quanto cobrar pelo serviço', 'Vale a pena anunciar?', 'Quais serviços compensam', 'Gerador de QR code', 'Gerador de link do WhatsApp',
-      'Link na bio', 'Cartão de visita digital', 'Gerador de assinatura de e-mail',
+      'Link na bio', 'Cartão de visita digital', 'Gerador de assinatura de e-mail', 'Gerador de orçamento', 'Gerador de recibo',
     ]);
   });
 
@@ -69,6 +69,8 @@ describe('UsoDoTools', () => {
     expect(celulas(linha('Gerador de link do WhatsApp'))).toEqual(['0', '0', '0', '0', '0', '—', '4']);
     expect(celulas(linha('Link na bio'))).toEqual(['3', '0', '0', '0', '0', '—', '—']);
     expect(celulas(linha('Cartão de visita digital'))).toEqual(['2', '0', '0', '0', '0', '—', '—']);
+    expect(celulas(linha('Gerador de orçamento'))).toEqual(['0', '0', '0', '0', '0', '—', '0']);
+    expect(celulas(linha('Gerador de recibo'))).toEqual(['0', '0', '0', '0', '0', '—', '0']);
   });
 
   it('com planilha e baixou diferentes de zero na resposta, as duas páginas novas mostram —', () => {
@@ -115,6 +117,54 @@ describe('UsoDoTools', () => {
     const secao = renderizar({ dados: trocada });
     expect(within(secao).getAllByRole('rowheader').map((c) => c.textContent)).toEqual([
       'Gerador de assinatura de e-mail', 'Home', 'Gerador de QR code',
+    ]);
+  });
+
+  it('o gerador de orçamento mostra visitas 9, copiaram ou baixaram 7 e — em baixaram a planilha', () => {
+    const comOrcamento: ResumoToolsUso = {
+      ...resumo,
+      ferramentas: resumo.ferramentas.map((f) => (f.ferramenta === 'orcamento' ? { ...f, visita: 9, baixou: 7 } : f)),
+    };
+    const secao = renderizar({ dados: comOrcamento });
+    const cs = celulas(within(secao).getByRole('row', { name: /^Gerador de orçamento/ }));
+    expect(cs[0]).toBe('9');
+    expect(cs.slice(-2)).toEqual(['—', '7']);
+  });
+
+  it('o gerador de recibo mostra visitas 6, copiaram ou baixaram 5 e — em baixaram a planilha', () => {
+    const comRecibo: ResumoToolsUso = {
+      ...resumo,
+      ferramentas: resumo.ferramentas.map((f) => (f.ferramenta === 'recibo' ? { ...f, visita: 6, baixou: 5 } : f)),
+    };
+    const secao = renderizar({ dados: comRecibo });
+    const cs = celulas(within(secao).getByRole('row', { name: /^Gerador de recibo/ }));
+    expect(cs[0]).toBe('6');
+    expect(cs.slice(-2)).toEqual(['—', '5']);
+  });
+
+  it('o gerador de orçamento e o de recibo mostram — em baixaram a planilha mesmo com planilha diferente de zero', () => {
+    const comPlanilha: ResumoToolsUso = {
+      ...resumo,
+      ferramentas: resumo.ferramentas.map((f) =>
+        f.ferramenta === 'orcamento' || f.ferramenta === 'recibo' ? { ...f, planilha: 3, baixou: 4 } : f,
+      ),
+    };
+    const secao = renderizar({ dados: comPlanilha });
+    for (const nome of ['Gerador de orçamento', 'Gerador de recibo']) {
+      const cs = celulas(within(secao).getByRole('row', { name: new RegExp(`^${nome}`) }));
+      expect(cs.slice(-2)).toEqual(['—', '4']);
+    }
+  });
+
+  it('o gerador de orçamento e o de recibo aparecem na posição em que a resposta os traz', () => {
+    const por = (nome: string) => resumo.ferramentas.find((f) => f.ferramenta === nome)!;
+    const trocada: ResumoToolsUso = {
+      ...resumo,
+      ferramentas: [por('recibo'), por('orcamento'), por('home')],
+    };
+    const secao = renderizar({ dados: trocada });
+    expect(within(secao).getAllByRole('rowheader').map((c) => c.textContent)).toEqual([
+      'Gerador de recibo', 'Gerador de orçamento', 'Home',
     ]);
   });
 

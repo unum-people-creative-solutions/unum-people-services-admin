@@ -22,13 +22,15 @@ const ROTULOS_FERRAMENTA: Record<FerramentaTools, string> = {
   'link-na-bio': 'Link na bio',
   'cartao-de-visita': 'Cartão de visita digital',
   'assinatura-email': 'Gerador de assinatura de e-mail',
+  orcamento: 'Gerador de orçamento',
+  recibo: 'Gerador de recibo',
 };
 
 // A planilha só existe na ferramenta de serviços.
 const COM_PLANILHA: ReadonlySet<FerramentaTools> = new Set<FerramentaTools>(['servicos-compensam']);
 
-// O "baixou" só existe nos geradores de QR code, de link do WhatsApp e de assinatura de e-mail (copiou).
-const COM_BAIXOU: ReadonlySet<FerramentaTools> = new Set<FerramentaTools>(['qr-code', 'link-whatsapp', 'assinatura-email']);
+// O "baixou" só existe nos geradores de QR code, de link do WhatsApp, de assinatura de e-mail (copiou), de orçamento e de recibo.
+const COM_BAIXOU: ReadonlySet<FerramentaTools> = new Set<FerramentaTools>(['qr-code', 'link-whatsapp', 'assinatura-email', 'orcamento', 'recibo']);
 
 const COLUNAS: ReadonlyArray<{ rotulo: string; valor: (f: TotaisDaFerramenta) => number }> = [
   { rotulo: 'Visitas', valor: (f) => f.visita },
