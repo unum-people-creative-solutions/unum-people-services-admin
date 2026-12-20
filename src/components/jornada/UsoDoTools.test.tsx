@@ -38,7 +38,7 @@ function celulas(linha: HTMLElement) {
 }
 
 describe('UsoDoTools', () => {
-  it('mostra as oito ferramentas, as duas páginas novas depois do gerador de link do WhatsApp', () => {
+  it('mostra as nove ferramentas, o gerador de assinatura de e-mail depois do cartão de visita digital', () => {
     const secao = renderizar();
     const tabela = within(secao).getByRole('table');
     expect(within(tabela).getAllByRole('columnheader').map((c) => c.textContent)).toEqual([
@@ -47,7 +47,7 @@ describe('UsoDoTools', () => {
     const linhas = within(tabela).getAllByRole('row').slice(1);
     expect(linhas.map((l) => within(l).getByRole('rowheader').textContent)).toEqual([
       'Home', 'Quanto cobrar pelo serviço', 'Vale a pena anunciar?', 'Quais serviços compensam', 'Gerador de QR code', 'Gerador de link do WhatsApp',
-      'Link na bio', 'Cartão de visita digital',
+      'Link na bio', 'Cartão de visita digital', 'Gerador de assinatura de e-mail',
     ]);
   });
 
@@ -83,6 +83,39 @@ describe('UsoDoTools', () => {
       const cs = celulas(within(secao).getByRole('row', { name: new RegExp(`^${nome}`) }));
       expect(cs.slice(-2)).toEqual(['—', '—']);
     }
+  });
+
+  it('o gerador de assinatura de e-mail mostra visitas 9, copiaram ou baixaram 4 e — em baixaram a planilha', () => {
+    const comAssinatura: ResumoToolsUso = {
+      ...resumo,
+      ferramentas: resumo.ferramentas.map((f) => (f.ferramenta === 'assinatura-email' ? { ...f, visita: 9, baixou: 4 } : f)),
+    };
+    const secao = renderizar({ dados: comAssinatura });
+    const cs = celulas(within(secao).getByRole('row', { name: /^Gerador de assinatura de e-mail/ }));
+    expect(cs[0]).toBe('9');
+    expect(cs.slice(-2)).toEqual(['—', '4']);
+  });
+
+  it('o gerador de assinatura de e-mail mostra — em baixaram a planilha mesmo com planilha diferente de zero', () => {
+    const comPlanilha: ResumoToolsUso = {
+      ...resumo,
+      ferramentas: resumo.ferramentas.map((f) => (f.ferramenta === 'assinatura-email' ? { ...f, planilha: 3, baixou: 4 } : f)),
+    };
+    const secao = renderizar({ dados: comPlanilha });
+    const cs = celulas(within(secao).getByRole('row', { name: /^Gerador de assinatura de e-mail/ }));
+    expect(cs.slice(-2)).toEqual(['—', '4']);
+  });
+
+  it('o gerador de assinatura de e-mail aparece na posição em que a resposta o traz', () => {
+    const por = (nome: string) => resumo.ferramentas.find((f) => f.ferramenta === nome)!;
+    const trocada: ResumoToolsUso = {
+      ...resumo,
+      ferramentas: [por('assinatura-email'), por('home'), por('qr-code')],
+    };
+    const secao = renderizar({ dados: trocada });
+    expect(within(secao).getAllByRole('rowheader').map((c) => c.textContent)).toEqual([
+      'Gerador de assinatura de e-mail', 'Home', 'Gerador de QR code',
+    ]);
   });
 
   it('ferramenta desconhecida mostra o nome cru da API', () => {
