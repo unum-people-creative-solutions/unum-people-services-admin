@@ -10,7 +10,8 @@ export type FerramentaTools =
   | 'qr-code'
   | 'link-whatsapp'
   | 'link-na-bio'
-  | 'cartao-de-visita';
+  | 'cartao-de-visita'
+  | 'assinatura-email';
 
 export type EventoTools = 'visita' | 'comecou' | 'resultado' | 'convite' | 'guia' | 'planilha' | 'baixou';
 

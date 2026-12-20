@@ -33,9 +33,14 @@ describe('toolsUsoService.resumo', () => {
       expect(Object.keys(f)).toEqual(['ferramenta', 'visita', 'comecou', 'resultado', 'convite', 'guia', 'planilha', 'baixou']);
     }
     expect(resumo.ferramentas.map((f) => f.ferramenta)).toEqual([
-      'home', 'quanto-cobrar', 'vale-anunciar', 'servicos-compensam', 'qr-code', 'link-whatsapp', 'link-na-bio', 'cartao-de-visita',
+      'home', 'quanto-cobrar', 'vale-anunciar', 'servicos-compensam', 'qr-code', 'link-whatsapp', 'link-na-bio', 'cartao-de-visita', 'assinatura-email',
     ]);
     expect(Object.keys(resumo.dias[0])).toEqual(['dia', 'ferramenta', 'evento', 'n']);
+  });
+
+  it('a fixture traz assinatura-email depois de cartao-de-visita', () => {
+    const nomes = fixtureToolsUso.ferramentas.map((f) => f.ferramenta);
+    expect(nomes.indexOf('assinatura-email')).toBe(nomes.indexOf('cartao-de-visita') + 1);
   });
 
   it('a fixture é a da API: as duas páginas novas zeradas e cada total igual à soma dos seus dias', () => {
