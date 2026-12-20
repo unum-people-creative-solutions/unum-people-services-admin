@@ -116,3 +116,47 @@ test('menu tem Jornada logo depois do Dashboard, ativo nas páginas da jornada',
   expect(jornada).toHaveAttribute('aria-current', 'page');
   expect(within(nav).getByRole('link', { name: 'Visão Geral' })).not.toHaveAttribute('aria-current');
 });
+
+// esteira-ao-vivo S1-1: item Esteira logo depois de Jornada, no menu do PC e no do celular.
+function montarMenu(pathname: string) {
+  vi.mocked(useAuthStore).mockReturnValue({ logout: vi.fn() } as unknown as ReturnType<typeof useAuthStore>);
+  vi.mocked(useRouter).mockReturnValue({ push: vi.fn() } as unknown as ReturnType<typeof useRouter>);
+  vi.mocked(usePathname).mockReturnValue(pathname);
+  render(<Sidebar />);
+  return within(screen.getByRole('navigation'));
+}
+
+test('menu tem Esteira logo depois de Jornada', () => {
+  const nav = montarMenu('/dashboard');
+  const links = nav.getAllByRole('link').map((l) => l.getAttribute('href'));
+  expect(links.indexOf('/dashboard/esteira')).toBe(links.indexOf('/dashboard/jornada') + 1);
+  expect(nav.getByRole('link', { name: 'Esteira' })).toHaveAttribute('href', '/dashboard/esteira');
+});
+
+test('tocar em Esteira fecha o menu do celular', () => {
+  const nav = montarMenu('/dashboard');
+  fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }));
+  expect(screen.getByRole('complementary').className).toContain('translate-x-0');
+  expect(screen.getByRole('complementary').className).not.toContain('-translate-x-full');
+
+  fireEvent.click(nav.getByRole('link', { name: 'Esteira' }));
+
+  expect(screen.getByRole('complementary').className).toContain('-translate-x-full');
+  expect(screen.getByRole('button', { name: 'Abrir menu' })).toBeInTheDocument();
+});
+
+test('a barra lateral do PC fica à vista com Esteira', () => {
+  const nav = montarMenu('/dashboard');
+  // No PC (lg) a barra não sai da tela: lg:translate-x-0 vale com o menu fechado, sem o botão de menu.
+  expect(screen.getByRole('complementary').className).toContain('lg:translate-x-0');
+  expect(screen.getByRole('button', { name: 'Abrir menu' })).toHaveClass('lg:hidden');
+  expect(screen.getByRole('complementary')).toContainElement(nav.getByRole('link', { name: 'Esteira' }));
+});
+
+test('em /dashboard/esteira só Esteira fica ativo', () => {
+  const nav = montarMenu('/dashboard/esteira');
+  const ativos = nav.getAllByRole('link').filter((l) => l.getAttribute('aria-current') === 'page');
+  expect(ativos.map((l) => l.getAttribute('href'))).toEqual(['/dashboard/esteira']);
+  expect(nav.getByRole('link', { name: 'Visão Geral' })).not.toHaveAttribute('aria-current');
+  expect(nav.getByRole('link', { name: 'Jornada' })).not.toHaveAttribute('aria-current');
+});
