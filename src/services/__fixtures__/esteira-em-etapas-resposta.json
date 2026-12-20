@@ -1,0 +1,56 @@
+{
+  "lido_em": "2026-12-20T20:31:26Z",
+  "sinal": "ao_vivo",
+  "gerado_em": "2026-12-20T20:31:11Z",
+  "idade_s": 15,
+  "motivo": null,
+  "esteira": {
+    "github_lido_em": "2026-12-20T20:30:40Z",
+    "maquina": {"distribuidor": "rodando", "n_max": 2, "esvaziando_para": null},
+    "execucoes": [
+      {
+        "issue": 427,
+        "titulo": "Unum Bio: painel mais simples, com o cartão, o compartilhar com a plaquinha e a ativação na conta da Unum",
+        "repo_alvo": "bio",
+        "inicio": "2026-12-20T20:02:14Z",
+        "etapa": "construcao",
+        "sessao": {"papel": "construcao", "fatia": "S2", "nivel": "sonnet-high", "inicio": "2026-12-20T20:16:56Z"},
+        "acao": {"texto": "editando src/app/painel/page.tsx", "em": "2026-12-20T20:31:03Z"},
+        "custo_usd": 1.9632,
+        "sessoes": 1,
+        "pr": null
+      }
+    ],
+    "terminadas": [],
+    "fila": [],
+    "esperando_o_dono": [
+      {
+        "tipo": "precisa_do_dono",
+        "issue": 459,
+        "titulo": "Esteira: rede liberada por um juiz, e dependências reinstaladas na retomada",
+        "desde": "2026-12-20T19:47:31Z",
+        "motivo": "o Verifier achou 2 falhas e a correção não passou",
+        "pr": null,
+        "sha": null,
+        "etapa": "verifier"
+      }
+    ],
+    "aguardando_publicacao": [
+      {
+        "issue": 426,
+        "titulo": "Unum Bio: a página ganha a aba Cartão, com Salvar contato",
+        "repo_alvo": "bio",
+        "desde": "2026-12-20T17:42:09Z"
+      }
+    ],
+    "publicadas": [
+      {
+        "issue": 442,
+        "titulo": "Tools: gerador de orçamento em PDF",
+        "repo_alvo": "tools",
+        "desde": "2026-12-20T12:33:40Z"
+      }
+    ],
+    "erros": []
+  }
+}

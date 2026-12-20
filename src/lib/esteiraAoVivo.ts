@@ -23,7 +23,7 @@ export interface Relogio {
 }
 
 const ORG = 'https://github.com/unum-people-creative-solutions';
-const SEM_ACAO_NOVA_S = 600;
+export const SEM_ACAO_NOVA_S = 600;
 
 const ROTULOS_DA_ETAPA: Record<EtapaDaEsteira, string> = {
   preparando: 'preparando',
@@ -59,7 +59,7 @@ export function formatarTempo(segundos: number): string {
 
 // Segundos de `instante` até agora, na conta da resposta: `lido_em` menos o instante, mais o que
 // passou desde a chegada. null quando o instante não é uma data.
-function segundosDoCampo(instante: string, relogio: Relogio): number | null {
+export function segundosDoCampo(instante: string, relogio: Relogio): number | null {
   const campo = instanteDoLog(instante);
   const lido = instanteDoLog(relogio.lidoEm);
   if (campo === null || lido === null) return null;
@@ -107,8 +107,14 @@ export function horaComSegundos(ms: number): string {
   return p ? `${p.hour}:${p.minute}:${p.second}` : '—';
 }
 
+// DD/MM em Brasília.
+export function diaDeBrasilia(instante: string): string {
+  const p = partes(instante);
+  return p ? `${p.day}/${p.month}` : '—';
+}
+
 // "desde 15:52 do dia 17/12"
-function desdeDe(instante: string | null): string | null {
+export function desdeDe(instante: string | null): string | null {
   if (!instante) return null;
   const p = partes(instante);
   return p ? `desde ${p.hour}:${p.minute} do dia ${p.day}/${p.month}` : null;
@@ -330,7 +336,7 @@ export interface ItemDaFilaVisto {
   espera: string;
 }
 
-function esperaDaFila(item: ItemDaFila, indice: number): string {
+export function esperaDaFila(item: ItemDaFila, indice: number): string {
   const espera = item.espera;
   if (!espera) return indice === 0 ? 'Próxima a começar' : 'Na fila';
   switch (espera.tipo) {
