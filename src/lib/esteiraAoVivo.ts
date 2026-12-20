@@ -157,6 +157,13 @@ export function faixaDoSinal(resposta: RespostaDaEsteira, desdeAChegadaS: number
         mostraSecoes: false,
         apagado: false,
       };
+    default:
+      // A máquina se atualiza pelo instalador, fora do deploy do admin: um sinal novo não derruba a tela.
+      return {
+        texto: `A máquina mandou um sinal que esta tela não conhece: ${String(resposta.sinal)}`,
+        mostraSecoes: false,
+        apagado: false,
+      };
   }
 }
 
@@ -262,6 +269,16 @@ export function itemDoDono(item: ItemDoDono): ItemDoDonoVisto {
         acao: 'Na máquina: sudo systemctl enable --now esteira-distribuidor.timer',
         link: null,
       };
+    default: {
+      // A máquina se atualiza pelo instalador, fora do deploy do admin: um tipo novo sai com o nome cru.
+      const tipo: string = (item as { tipo: string }).tipo;
+      return {
+        ...comum,
+        titulo: tipo,
+        acao: 'Tipo novo; veja no GitHub.',
+        link: linkDaIssueDoItem(item, 'Abrir a issue') ?? linkDoPrDoItem(item, 'Abrir o PR'),
+      };
+    }
   }
 }
 

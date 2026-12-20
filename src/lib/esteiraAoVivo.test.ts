@@ -185,6 +185,13 @@ describe('faixa do sinal', () => {
       expect(faixa).toMatchObject({ mostraSecoes: true, apagado: false });
     }
   });
+
+  it('um sinal que a tela não conhece diz o nome cru e esconde as seções, sem lançar', () => {
+    const faixa = faixaDoSinal(
+      resposta({ sinal: 'sinal_novo' as unknown as RespostaDaEsteira['sinal'] }), 0);
+    expect(faixa.texto).toBe('A máquina mandou um sinal que esta tela não conhece: sinal_novo');
+    expect(faixa).toMatchObject({ mostraSecoes: false, apagado: false });
+  });
 });
 
 function dono(parcial: Partial<ItemDoDono> & Pick<ItemDoDono, 'tipo'>): ItemDoDono {
@@ -263,6 +270,22 @@ describe('esperando você', () => {
     expect(visto.acao).toBe('Na máquina: sudo systemctl enable --now esteira-distribuidor.timer');
     expect(visto.link).toBeNull();
     expect(visto.comando).toBeNull();
+  });
+
+  it('um tipo que a tela não conhece sai com o tipo cru como título, sem lançar', () => {
+    const visto = itemDoDono(
+      dono({ tipo: 'tipo_novo' as unknown as ItemDoDono['tipo'], issue: 433, motivo: 'algo novo' }));
+    expect(visto.titulo).toBe('tipo_novo');
+    expect(visto.acao).toBe('Tipo novo; veja no GitHub.');
+    expect(visto.motivo).toBe('Motivo: algo novo');
+    expect(visto.link).toEqual({ texto: 'Abrir a issue', href: `${URL_DA_ISSUE}/433` });
+    expect(visto.comando).toBeNull();
+  });
+
+  it('um tipo que a tela não conhece, sem issue nem PR, sai sem link', () => {
+    const visto = itemDoDono(dono({ tipo: 'tipo_novo' as unknown as ItemDoDono['tipo'] }));
+    expect(visto.titulo).toBe('tipo_novo');
+    expect(visto.link).toBeNull();
   });
 
   it('motivo com texto sai como Motivo', () => {
