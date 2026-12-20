@@ -110,6 +110,8 @@ Na conta (Gestão de Tenants), a seção "Sites (LP Builder)" tem **Ver prévia*
 
 `npm run test:e2e` sobe o `next dev` na porta 3400 e roda os specs de `e2e/` contra ele. `E2E_DEV_PORT`, lida do ambiente do processo (não do `.env`), troca a porta (inteiro de 1024 a 65535, fora de 3000 e 3150; valor inválido faz a execução falhar antes de subir o servidor). Com a porta ocupada a execução falha: o e2e não reaproveita servidor que já esteja lá.
 
+O app não sobe sem `NEXT_PUBLIC_COGNITO_USER_POOL_ID` e `NEXT_PUBLIC_COGNITO_CLIENT_ID` (`src/lib/cognito.ts`), e o e2e não precisa de `.env` para isso: sem as duas no ambiente nem no `.env`, o `playwright.config.ts` passa ao `next dev` os valores fictícios do CI (`us-east-1_CIFICTICIO` e `ci-ficticio`, em `e2e/ambiente.ts`). Uma variável definida, no ambiente ou no `.env`, vence; vazia conta como ausente. Os specs simulam a sessão e a API, então o valor só precisa existir.
+
 `npm run test:e2e:real` continua na porta 3000, porque a API real só aceita essa origem no CORS.
 
 ## Getting Started
