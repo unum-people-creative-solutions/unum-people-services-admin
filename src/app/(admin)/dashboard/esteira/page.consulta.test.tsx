@@ -1,9 +1,9 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import EsteiraPage from './page';
 import { esteiraService } from '@/services/esteiraService';
 import { ApiError } from '@/lib/apiError';
-import { RESPOSTA, clienteDeTeste, renderizar, respostaCom } from '@/test/esteiraAoVivo';
+import { RESPOSTA, RESPOSTA_EM_ETAPAS, clienteDeTeste, renderizar, respostaCom, respostaEmEtapasCom } from '@/test/esteiraAoVivo';
 
 vi.mock('@/lib/cognito', () => ({ userPool: {} }));
 
@@ -67,7 +67,7 @@ describe('Esteira ao vivo: consulta', () => {
     expect(screen.getByText('Ao vivo · atualizado há 18 s')).toBeInTheDocument();
     await avancar(1_000);
     expect(screen.getByText('Ao vivo · atualizado há 19 s')).toBeInTheDocument();
-    expect(screen.getByText('há 27 s')).toBeInTheDocument();
+    expect(screen.getByText('editando src/app/painel/page.tsx · há 27 s')).toBeInTheDocument();
     expect(consulta).toHaveBeenCalledTimes(1);
   });
 
@@ -116,7 +116,7 @@ describe('Esteira ao vivo: consulta', () => {
     await avancar(15_000);
     expect(consulta).toHaveBeenCalledTimes(2);
     expect(screen.getByText('Falha ao atualizar às 19:01:05; tento de novo em 15 s.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Rodando agora (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Issues por etapa (3)' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Tentar de novo' })).toBeNull();
     await avancar(15_000);
     expect(consulta).toHaveBeenCalledTimes(3);
@@ -131,7 +131,7 @@ describe('Esteira ao vivo: consulta', () => {
     await avancar(15_000);
     expect(consulta).toHaveBeenCalledTimes(3);
     expect(screen.queryByText(/^Falha ao atualizar às/)).toBeNull();
-    expect(screen.getByRole('heading', { level: 2, name: 'Rodando agora (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Issues por etapa (3)' })).toBeInTheDocument();
   });
 
   it('403 diz que só o operador vê, sem botão e sem consultar de novo', async () => {
@@ -145,10 +145,50 @@ describe('Esteira ao vivo: consulta', () => {
     expect(consulta).toHaveBeenCalledTimes(1);
   });
 
-  it('resposta nova com outra foto troca as seções', async () => {
+  it('resposta nova com outra foto troca as linhas do trilho', async () => {
     const { consulta } = await abrir();
+    const trilho = () => within(screen.getByRole('region', { name: /^Issues por etapa/ }));
+    expect(trilho().getByRole('link', { name: '#427' })).toBeInTheDocument();
     consulta.mockImplementation(() => Promise.resolve(respostaCom({ execucoes: [] })));
     await avancar(15_000);
-    expect(screen.getByText('Nada rodando agora.')).toBeInTheDocument();
+    expect(trilho().queryByRole('link', { name: '#427' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'Issues por etapa (2)' })).toBeInTheDocument();
+  });
+
+  it('o tempo do detalhe do trilho anda 1 s sem nova consulta', async () => {
+    // A aba escondida para a consulta de 15 s; o relógio de 1 s segue: só ele mexe no tempo.
+    const { consulta } = await abrir(() => Promise.resolve(RESPOSTA_EM_ETAPAS));
+    expect(screen.getByText('construção S2 · 14 min')).toBeInTheDocument();
+    await aba('hidden');
+    await avancar(29_000);
+    expect(screen.getByText('construção S2 · 14 min')).toBeInTheDocument();
+    await avancar(1_000);
+    expect(screen.getByText('construção S2 · 15 min')).toBeInTheDocument();
+    await avancar(30_000);
+    expect(screen.getByText('construção S2 · 15 min')).toBeInTheDocument();
+    expect(consulta).toHaveBeenCalledTimes(1);
+  });
+
+  it('a escolha de ver todas as publicadas sobrevive à consulta de 15 s', async () => {
+    const muitas = respostaEmEtapasCom({
+      execucoes: [],
+      esperando_o_dono: [],
+      aguardando_publicacao: [],
+      publicadas: Array.from({ length: 140 }, (_, i) => ({
+        issue: 2000 + i,
+        titulo: `Publicada ${i}`,
+        repo_alvo: 'tools',
+        desde: '2026-12-20T12:00:00Z',
+      })),
+    });
+    const { consulta } = await abrir(() => Promise.resolve(muitas));
+    const linhas = () => within(screen.getByRole('region', { name: /^Issues por etapa/ })).getAllByRole('listitem');
+    expect(linhas()).toHaveLength(10);
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar as 140 publicadas' }));
+    expect(linhas()).toHaveLength(140);
+    await avancar(15_000);
+    expect(consulta).toHaveBeenCalledTimes(2);
+    expect(linhas()).toHaveLength(140);
+    expect(screen.getByRole('button', { name: 'Mostrar só as 10 mais recentes' })).toBeInTheDocument();
   });
 });
