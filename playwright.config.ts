@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { ambienteDoServidorDoE2E } from './e2e/ambiente';
 import { portaDoE2E } from './e2e/portas';
 
 /**
@@ -76,5 +77,8 @@ export default defineConfig({
     url: origem,
     // Nunca reaproveita: com a porta ocupada o e2e falha em vez de testar o processo errado.
     reuseExistingServer: false,
+    // Sem `.env` o app não sobe (o Cognito exige as duas variáveis); lido depois do `loadDotEnv`,
+    // então o que o `.env` ou o ambiente definem vence (ver `e2e/ambiente.ts`).
+    env: ambienteDoServidorDoE2E(),
   },
 });

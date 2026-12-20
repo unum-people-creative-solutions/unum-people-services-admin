@@ -1,0 +1,68 @@
+{
+  "lido_em": "2026-12-17T22:00:35Z",
+  "sinal": "ao_vivo",
+  "gerado_em": "2026-12-17T22:00:20Z",
+  "idade_s": 15,
+  "motivo": null,
+  "esteira": {
+    "github_lido_em": "2026-12-17T21:59:40Z",
+    "maquina": {"distribuidor": "rodando", "n_max": 2, "esvaziando_para": null},
+    "execucoes": [
+      {
+        "issue": 427,
+        "titulo": "Unum Bio: painel mais simples, com o cartão, o compartilhar com a plaquinha",
+        "repo_alvo": "bio",
+        "inicio": "2026-12-17T21:40:02Z",
+        "etapa": "construcao",
+        "sessao": {"papel": "construcao", "fatia": "S1", "nivel": "sonnet-high", "inicio": "2026-12-17T21:52:10Z"},
+        "acao": {"texto": "editando src/app/painel/page.tsx", "em": "2026-12-17T22:00:12Z"},
+        "custo_usd": 1.4821,
+        "sessoes": 1,
+        "pr": null
+      }
+    ],
+    "terminadas": [
+      {
+        "issue": 431,
+        "titulo": "Fichas automáticas: a detecção só roda quando há o que conferir",
+        "repo_alvo": "workspace",
+        "inicio": "2026-12-17T19:25:02Z",
+        "fim": "2026-12-17T19:55:31Z",
+        "resultado": "precisa_do_dono",
+        "motivo": "o envio do ramo falhou",
+        "custo_usd": 6.2034,
+        "sessoes": 6,
+        "pr": null
+      }
+    ],
+    "fila": [
+      {
+        "issue": 428,
+        "titulo": "Tools: os cards e as páginas Link na bio e Cartão de visita digital",
+        "repo_alvo": "tools",
+        "ordem": null,
+        "espera": {"tipo": "bloqueio", "issues": [426, 427], "grupo": null, "motivo": null}
+      }
+    ],
+    "esperando_o_dono": [
+      {
+        "tipo": "rodar_instalador",
+        "issue": null,
+        "titulo": null,
+        "desde": "2026-12-17T18:52:09Z",
+        "motivo": "muda .github/scripts/varredura_local.py",
+        "pr": null,
+        "sha": "77c0d1a"
+      }
+    ],
+    "aguardando_publicacao": [
+      {
+        "issue": 424,
+        "titulo": "Unum Bio na API: os dados do cartão de visita, o arquivo de contato e",
+        "repo_alvo": "api",
+        "desde": "2026-12-17T16:10:00Z"
+      }
+    ],
+    "erros": []
+  }
+}
