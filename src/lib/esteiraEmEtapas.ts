@@ -6,6 +6,7 @@ import {
   formatarDinheiro,
   formatarTempo,
   itemDoDono,
+  linkDoPr,
   rotuloDaEtapa,
   rotuloDoPapel,
   segundosDoCampo,
@@ -70,7 +71,8 @@ export interface LinhaDoTrilho {
   detalhe: string[];
   // O destaque "Sem ação nova há <tempo>", só de sessão aberta.
   semAcaoNova: string | null;
-  // `Abrir o PR`, só na linha de `mesclar_pr`.
+  // `Abrir o PR`, na linha de `mesclar_pr`; `Aprovar a ficha`, na de `aguardando_publicacao` que espera a
+  // aprovação do dono.
   link: LinkDaEsteira | null;
 }
 
@@ -218,6 +220,13 @@ function linhaAguardando(item: AguardandoPublicacao): LinhaDoTrilho {
   if (item.publicando) {
     const desde = desdeDe(item.publicando.desde);
     return linha(comum, 'publicado', 'agora', ['Publicando…', `Ficha #${item.publicando.ficha}`, ...(desde ? [desde] : [])]);
+  }
+  if (item.aprovacao) {
+    const desde = desdeDe(item.aprovacao.desde);
+    // O repositório é sempre o do workspace, onde vive a ficha: nunca uma URL que veio na resposta.
+    const link = { texto: 'Aprovar a ficha', href: linkDoPr({ repo: 'unum-people-workspace', numero: item.aprovacao.ficha }) };
+    const detalhe = ['esperando sua aprovação', `Ficha #${item.aprovacao.ficha}`, ...(desde ? [desde] : [])];
+    return linha(comum, 'development', 'agora', detalhe, { link });
   }
   const desde = desdeDe(item.desde);
   return linha(comum, 'development', 'agora', desde ? ['aguardando ficha', desde] : ['aguardando ficha']);
