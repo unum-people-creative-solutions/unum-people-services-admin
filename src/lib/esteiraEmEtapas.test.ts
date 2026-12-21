@@ -747,3 +747,116 @@ describe('status na hora', () => {
     expect(repetida[0].origem).toBe('execucoes');
   });
 });
+
+describe('link da ficha', () => {
+  const FICHA = { ficha: 243, desde: '2026-12-21T11:40:00Z' };
+  const PUBLICANDO = { ficha: 240, desde: '2026-12-21T10:58:53Z' };
+  const PR_243 = 'https://github.com/unum-people-creative-solutions/unum-people-workspace/pull/243';
+
+  it('sem publicando e com aprovacao a linha fica em Development agora com esperando sua aprovação, a ficha e o desde', () => {
+    const casos = [
+      aguardando({ issue: 480, repo_alvo: 'api', publicando: null, aprovacao: FICHA }),
+      aguardando({ issue: 480, repo_alvo: 'api', aprovacao: FICHA }),
+      aguardando({ issue: 480, repo_alvo: null, aprovacao: FICHA }),
+    ];
+    for (const item of casos) {
+      const l = umaLinha(foto({ aguardando_publicacao: [item] }));
+      expect(l.etapa).toBe('development');
+      expect(l.origem).toBe('aguardando_publicacao');
+      expect(estados(l)).toEqual([FEITA, FEITA, FEITA, FEITA, AGORA, FUTURA]);
+      expect(l.detalhe).toEqual(['esperando sua aprovação', 'Ficha #243', 'desde 08:40 do dia 21/12']);
+    }
+  });
+
+  it('o link Aprovar a ficha abre o PR da ficha no workspace, para a 243 e para outra ficha', () => {
+    const l243 = umaLinha(foto({ aguardando_publicacao: [aguardando({ issue: 480, repo_alvo: 'api', aprovacao: FICHA })] }));
+    expect(l243.link).toEqual({ texto: 'Aprovar a ficha', href: PR_243 });
+    const l17 = umaLinha(
+      foto({ aguardando_publicacao: [aguardando({ issue: 481, aprovacao: { ficha: 17, desde: '2026-12-21T11:40:00Z' } })] }),
+    );
+    expect(l17.link?.texto).toBe('Aprovar a ficha');
+    expect(l17.link?.href).toMatch(/\/unum-people-workspace\/pull\/17$/);
+    expect(l17.link?.href).toBe('https://github.com/unum-people-creative-solutions/unum-people-workspace/pull/17');
+  });
+
+  it('um desde ilegível some do detalhe e o link continua', () => {
+    const l = umaLinha(
+      foto({ aguardando_publicacao: [aguardando({ issue: 480, repo_alvo: 'api', aprovacao: { ficha: 243, desde: 'ontem' } })] }),
+    );
+    expect(l.detalhe).toEqual(['esperando sua aprovação', 'Ficha #243']);
+    expect(l.link).toEqual({ texto: 'Aprovar a ficha', href: PR_243 });
+  });
+
+  it('com publicando a linha é a de Publicado agora, sem link, mesmo com aprovacao', () => {
+    const l = umaLinha(
+      foto({ aguardando_publicacao: [aguardando({ issue: 480, repo_alvo: 'api', publicando: PUBLICANDO, aprovacao: FICHA })] }),
+    );
+    expect(l.etapa).toBe('publicado');
+    expect(l.detalhe).toEqual(['Publicando…', 'Ficha #240', 'desde 07:58 do dia 21/12']);
+    expect(l.link).toBeNull();
+  });
+
+  it('o workspace mesclado fica com o Instala quando… e sem link, mesmo com aprovacao', () => {
+    const com = umaLinha(
+      foto({
+        aguardando_publicacao: [
+          aguardando({
+            issue: 473,
+            repo_alvo: 'workspace',
+            instalacao: { depois_de: [469], instalador: false },
+            aprovacao: FICHA,
+          }),
+        ],
+      }),
+    );
+    expect(com.etapa).toBe('publicado');
+    expect(com.detalhe).toEqual(['Instala quando a #469 terminar']);
+    expect(com.link).toBeNull();
+    const sem = umaLinha(foto({ aguardando_publicacao: [aguardando({ issue: 473, repo_alvo: 'workspace', aprovacao: FICHA })] }));
+    expect(sem.etapa).toBe('publicado');
+    expect(sem.detalhe).toEqual(['Mesclado: instala quando a máquina estiver livre']);
+    expect(sem.link).toBeNull();
+  });
+
+  it('aprovacao null ou ausente dá a linha de aguardando ficha, sem link', () => {
+    const desde = '2026-12-17T16:10:00Z';
+    const itemAusente = aguardando({ desde });
+    expect(itemAusente).not.toHaveProperty('aprovacao');
+    for (const item of [aguardando({ desde, aprovacao: null }), itemAusente]) {
+      const l = umaLinha(foto({ aguardando_publicacao: [item] }));
+      expect(l.etapa).toBe('development');
+      expect(estados(l)).toEqual([FEITA, FEITA, FEITA, FEITA, AGORA, FUTURA]);
+      expect(l.detalhe).toEqual(['aguardando ficha', 'desde 13:10 do dia 17/12']);
+      expect(l.link).toBeNull();
+    }
+    const semDesde = umaLinha(foto({ aguardando_publicacao: [aguardando({ desde: null, aprovacao: null })] }));
+    expect(semDesde.detalhe).toEqual(['aguardando ficha']);
+    expect(semDesde.link).toBeNull();
+  });
+
+  it('a linha com aprovacao conta e fica na posição de aguardando_publicacao', () => {
+    const resultado = esteiraEmEtapas(
+      foto({
+        execucoes: [execucao({ issue: 10 })],
+        fila: [naFila({ issue: 11 })],
+        aguardando_publicacao: [
+          aguardando({ issue: 12, publicando: PUBLICANDO, aprovacao: FICHA }),
+          aguardando({ issue: 13, aprovacao: FICHA }),
+          aguardando({ issue: 14 }),
+        ],
+        publicadas: [publicada({ issue: 15 })],
+      }),
+      RELOGIO,
+    );
+    expect(resultado.linhas.map((l) => l.issue)).toEqual([10, 11, 12, 13, 14, 15]);
+    expect(resultado.linhas.map((l) => l.origem)).toEqual([
+      'execucoes',
+      'fila',
+      'aguardando_publicacao',
+      'aguardando_publicacao',
+      'aguardando_publicacao',
+      'publicadas',
+    ]);
+    expect(resultado.total).toBe(6);
+  });
+});

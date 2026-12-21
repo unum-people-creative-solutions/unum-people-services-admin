@@ -133,6 +133,9 @@ export interface AguardandoPublicacao {
   // esteira-status-na-hora (door 2 da API): a ficha aprovada que está publicando. Ausente numa API
   // anterior; quem lê trata ausente como null.
   publicando?: { ficha: number; desde: string } | null;
+  // esteira-link-da-ficha (door 2 da API): a ficha de produção que espera a aprovação do dono, e desde
+  // quando. Ausente numa API anterior; quem lê trata ausente como null.
+  aprovacao?: { ficha: number; desde: string } | null;
   // O que falta para a issue do workspace mesclado se instalar: as issues em execução que seguram a
   // instalação e se a máquina precisa do instalador. Ausente numa API ou máquina anteriores; quem lê
   // trata ausente como null.
