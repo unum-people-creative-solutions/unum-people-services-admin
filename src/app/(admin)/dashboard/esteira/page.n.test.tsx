@@ -212,7 +212,7 @@ describe('seletor de N', () => {
   });
 
   it('a mensagem de erro some no próximo toque', async () => {
-    const { pedirN } = await abrir(respostaDoPedido(null));
+    const { pedirN, unmount } = await abrir(respostaDoPedido(null));
     pedirN.mockRejectedValueOnce(new ApiError('bad gateway', 502));
     await tocar(2);
     expect(screen.getByRole('alert')).toBeInTheDocument();
@@ -221,6 +221,32 @@ describe('seletor de N', () => {
     await tocar(2);
     expect(pedirN).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole('alert')).toBeNull();
+    unmount();
+
+    // O toque no botão já pressionado também é o próximo toque: apaga a mensagem e não manda PUT.
+    const anterior = { n: 3, em: '2026-12-20T20:50:00Z' };
+    const pressionado = await abrir(respostaDoPedido(anterior));
+    pressionado.pedirN.mockRejectedValueOnce(new ApiError('bad gateway', 502));
+    await tocar(5);
+    expect(screen.getByRole('alert')).toHaveTextContent('Não consegui salvar o pedido de 5. Tente de novo.');
+    await tocar(3);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(pressionado.pedirN).toHaveBeenCalledTimes(1);
+    expect(pressionados()).toEqual(['false', 'false', 'true', 'false', 'false']);
+    expect(desabilitados()).toEqual([false, false, false, false, false]);
+    pressionado.unmount();
+
+    // O botão do erro ficou pressionado porque a consulta de 15 s trouxe o pedido dele: tocar nele apaga também.
+    const daConsulta = await abrir(respostaDoPedido(anterior));
+    daConsulta.pedirN.mockRejectedValueOnce(new ApiError('bad gateway', 502));
+    await tocar(5);
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    daConsulta.aoVivo.mockResolvedValue(respostaDoPedido({ n: 5, em: '2026-12-20T21:03:30Z' }));
+    await avancar(15_000);
+    expect(pressionados()).toEqual(['false', 'false', 'false', 'false', 'true']);
+    await tocar(5);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(daConsulta.pedirN).toHaveBeenCalledTimes(1);
   });
 
   it('403 do PUT mostra a mensagem do PUT e a esteira continua na tela', async () => {

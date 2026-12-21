@@ -187,7 +187,12 @@ function Maquina({ foto, pedido, apagado }: { foto: FotoDaEsteira; pedido: Pedid
     },
   });
   const escolher = (n: number) => {
-    if (emVoo.current || n === pedido?.n) return;
+    if (emVoo.current) return;
+    // O toque no botão já pressionado não manda PUT, mas é o próximo toque: a mensagem de erro some.
+    if (n === pedido?.n) {
+      pedirN.reset();
+      return;
+    }
     emVoo.current = true;
     pedirN.mutate(n);
   };
