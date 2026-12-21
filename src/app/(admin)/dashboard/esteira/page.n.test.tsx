@@ -106,6 +106,18 @@ describe('seletor de N', () => {
     expect(aoVivo).toHaveBeenCalledTimes(1);
   });
 
+  it('o 200 do pedido não volta o relógio da faixa: o "atualizado há" segue contando da última consulta', async () => {
+    const { aoVivo, pedirN } = await abrir(respostaDoPedido(null));
+    await avancar(10_000);
+    expect(screen.getByText('Ao vivo · atualizado há 25 s')).toBeInTheDocument();
+    pedirN.mockResolvedValue({ n_pedido: PEDIDO_4 });
+    await tocar(4);
+    expect(pressionados()).toEqual(['false', 'false', 'false', 'true', 'false']);
+    expect(screen.getByText('Ao vivo · atualizado há 25 s')).toBeInTheDocument();
+    expect(screen.queryByText('Ao vivo · atualizado há 15 s')).toBeNull();
+    expect(aoVivo).toHaveBeenCalledTimes(1);
+  });
+
   it('a consulta seguinte com o mesmo n_pedido mantém o 4 pressionado', async () => {
     const { aoVivo, pedirN } = await abrir(respostaDoPedido(null));
     pedirN.mockResolvedValue({ n_pedido: PEDIDO_4 });

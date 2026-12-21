@@ -178,8 +178,12 @@ function Maquina({ foto, pedido, apagado }: { foto: FotoDaEsteira; pedido: Pedid
     onMutate: () => queryClient.cancelQueries({ queryKey: CHAVE_DA_CONSULTA }),
     onSuccess: async ({ n_pedido }) => {
       await queryClient.cancelQueries({ queryKey: CHAVE_DA_CONSULTA });
-      queryClient.setQueryData<RespostaDaEsteira>(CHAVE_DA_CONSULTA, (atual) =>
-        atual ? { ...atual, n_pedido } : atual,
+      // O "há X s" da tela conta de `dataUpdatedAt`: o pedido novo não é uma leitura nova da esteira,
+      // então a hora da última chegada fica a mesma (sem isto a faixa e o trilho recuariam no tempo).
+      queryClient.setQueryData<RespostaDaEsteira>(
+        CHAVE_DA_CONSULTA,
+        (atual) => (atual ? { ...atual, n_pedido } : atual),
+        { updatedAt: queryClient.getQueryState(CHAVE_DA_CONSULTA)?.dataUpdatedAt },
       );
     },
     onSettled: () => {
