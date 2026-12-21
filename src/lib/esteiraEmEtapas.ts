@@ -166,6 +166,7 @@ const TIPOS_SEM_LINHA: ReadonlySet<string> = new Set([
   'rodar_instalador',
   'atualizacao_recusada',
   'distribuidor_desligado',
+  'publicacao_falhou',
 ]);
 
 function linhaDoDono(item: ItemDoDono, issue: number): LinhaDoTrilho {
@@ -195,8 +196,29 @@ function linhaDaFila(item: ItemDaFila, indice: number): LinhaDoTrilho {
   return linha(comum, 'fila', 'agora', [esperaDaFila(item, indice)]);
 }
 
+// "a #469", "a #469 e a #470", "a #469, a #470 e a #471"
+function listaDeIssues(issues: number[]): string {
+  const todas = issues.map((n) => `a #${n}`);
+  if (todas.length < 2) return todas.join('');
+  return `${todas.slice(0, -1).join(', ')} e ${todas[todas.length - 1]}`;
+}
+
+// O "Instala quando…" da issue do workspace já mesclada, a partir do que a máquina disse que falta.
+function textoDaInstalacao(instalacao: AguardandoPublicacao['instalacao']): string {
+  if (!instalacao) return 'Mesclado: instala quando a máquina estiver livre';
+  if (instalacao.instalador) return 'Precisa do instalador: veja em Esperando você';
+  const { depois_de: antes } = instalacao;
+  if (antes.length === 0) return 'Instala na próxima volta da máquina';
+  return `Instala quando ${listaDeIssues(antes)} ${antes.length === 1 ? 'terminar' : 'terminarem'}`;
+}
+
 function linhaAguardando(item: AguardandoPublicacao): LinhaDoTrilho {
   const comum: Comum = { issue: item.issue, repo: item.repo_alvo, titulo: item.titulo, origem: 'aguardando_publicacao' };
+  if (item.repo_alvo === 'workspace') return linha(comum, 'publicado', 'agora', [textoDaInstalacao(item.instalacao)]);
+  if (item.publicando) {
+    const desde = desdeDe(item.publicando.desde);
+    return linha(comum, 'publicado', 'agora', ['Publicando…', `Ficha #${item.publicando.ficha}`, ...(desde ? [desde] : [])]);
+  }
   const desde = desdeDe(item.desde);
   return linha(comum, 'development', 'agora', desde ? ['aguardando ficha', desde] : ['aguardando ficha']);
 }

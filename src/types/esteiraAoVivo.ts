@@ -31,6 +31,7 @@ export const TIPOS_DO_DONO = [
   'problema_da_maquina',
   'card_sem_execucao',
   'distribuidor_desligado',
+  'publicacao_falhou',
 ] as const;
 export type TipoDoItemDoDono = (typeof TIPOS_DO_DONO)[number];
 
@@ -129,6 +130,13 @@ export interface AguardandoPublicacao {
   titulo: string;
   repo_alvo: string | null;
   desde: string | null;
+  // esteira-status-na-hora (door 2 da API): a ficha aprovada que está publicando. Ausente numa API
+  // anterior; quem lê trata ausente como null.
+  publicando?: { ficha: number; desde: string } | null;
+  // O que falta para a issue do workspace mesclado se instalar: as issues em execução que seguram a
+  // instalação e se a máquina precisa do instalador. Ausente numa API ou máquina anteriores; quem lê
+  // trata ausente como null.
+  instalacao?: { depois_de: number[]; instalador: boolean } | null;
 }
 
 // Issue em Publicada há até 7 dias (esteira-em-etapas, door 2 da API). `desde` é o instante em que o

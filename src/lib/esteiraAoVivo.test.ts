@@ -412,3 +412,34 @@ describe('máquina', () => {
     expect(linhasDaMaquina(foto({ erros: [] })).erros).toEqual([]);
   });
 });
+
+describe('status na hora', () => {
+  const FALHOU = dono({
+    tipo: 'publicacao_falhou',
+    issue: null,
+    titulo: 'Unum Bio: painel mais simples',
+    desde: '2026-12-21T11:01:15Z',
+    motivo: 'a publicação terminou e a ficha não foi ao ar; veja o resumo na ficha',
+    pr: { repo: 'unum-people-workspace', numero: 240 },
+  });
+
+  it('tipo publicacao_falhou', () => {
+    const visto = itemDoDono(FALHOU);
+    expect(visto.titulo).toBe('A publicação da ficha #240 falhou');
+    expect(visto.motivo).toBe('Motivo: a publicação terminou e a ficha não foi ao ar; veja o resumo na ficha');
+    expect(visto.acao).toBe('Veja o resumo na ficha. Para tentar de novo, aprove a ficha outra vez.');
+    expect(visto.link).toEqual({
+      texto: 'Abrir a ficha',
+      href: 'https://github.com/unum-people-creative-solutions/unum-people-workspace/pull/240',
+    });
+    expect(visto.desde).toBe('desde 08:01 do dia 21/12');
+    expect(visto.comando).toBeNull();
+    expect(visto.acao).not.toBe('Tipo novo; veja no GitHub.');
+    expect(visto.titulo).not.toBe('publicacao_falhou');
+  });
+
+  it('publicacao_falhou sem motivo não mostra Motivo', () => {
+    expect(itemDoDono({ ...FALHOU, motivo: null }).motivo).toBeNull();
+    expect(itemDoDono({ ...FALHOU, motivo: '  a ficha não foi ao ar  ' }).motivo).toBe('Motivo: a ficha não foi ao ar');
+  });
+});
