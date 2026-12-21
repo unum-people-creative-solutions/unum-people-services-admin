@@ -26,3 +26,29 @@ describe('esteiraService.aoVivo', () => {
     expect(resposta.esteira?.execucoes[0].custo_usd).toBe(1.4821);
   });
 });
+
+// esteira-n-pelo-painel S1-9: o pedido do N pelo painel (door 5 do plano da API).
+describe('esteiraService.pedirN', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('chama api.put em /admin/dashboard/esteira/n com { n: 4 }', async () => {
+    const put = vi.spyOn(api, 'put').mockResolvedValue({ n_pedido: { n: 4, em: '2026-12-20T21:03:00Z' } });
+    await esteiraService.pedirN(4);
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(put).toHaveBeenCalledWith('/admin/dashboard/esteira/n', { n: 4 });
+  });
+
+  it('manda PUT com o corpo JSON de n 4 e devolve a resposta sem conversão', async () => {
+    const corpo = { n_pedido: { n: 4, em: '2026-12-20T21:03:00Z' } };
+    const fetchFalso = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(JSON.stringify(corpo), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    const resposta = await esteiraService.pedirN(4);
+    expect(resposta).toEqual(corpo);
+    expect(fetchFalso).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchFalso.mock.calls[0];
+    expect(String(url)).toMatch(/\/admin\/dashboard\/esteira\/n$/);
+    expect(init?.method).toBe('PUT');
+    expect(init?.body).toBe('{"n":4}');
+  });
+});

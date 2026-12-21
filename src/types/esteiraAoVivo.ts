@@ -41,6 +41,9 @@ export type ResultadoDaTerminada =
   | 'recusada'
   | 'interrompida';
 
+// De onde veio o N que vale: o pedido do painel, o comando local da máquina ou o padrão da máquina.
+export type FonteDoN = 'painel' | 'comando' | 'ambiente';
+
 export type EstadoDoDistribuidor = 'rodando' | 'esperando' | 'desligado' | 'desconhecido';
 
 export type TipoDaEspera = 'bloqueio' | 'vaga' | 'limite_de_uso' | 'maquina';
@@ -146,6 +149,11 @@ export interface MaquinaDaEsteira {
   distribuidor: EstadoDoDistribuidor;
   n_max: number | null;
   esvaziando_para: string | null;
+  // esteira-n-pelo-painel (door 4 da API): de onde veio o `n_max`, quando a máquina o leu e o aviso
+  // dela. Ausentes numa API ou máquina anteriores; quem lê trata ausente como null.
+  n_fonte?: FonteDoN | null;
+  n_lido_em?: string | null;
+  n_aviso?: string | null;
 }
 
 export interface FotoDaEsteira {
@@ -161,11 +169,19 @@ export interface FotoDaEsteira {
   erros: ErroDaMaquina[];
 }
 
+// O N que o painel pediu (door 5 da API), com a hora do pedido em UTC.
+export interface PedidoDeN {
+  n: number;
+  em: string;
+}
+
 export interface RespostaDaEsteira {
   lido_em: string;
   sinal: SinalDaEsteira;
   gerado_em: string | null;
   idade_s: number | null;
   motivo: string | null;
+  // Ausente numa API anterior ao plano esteira-n-pelo-painel: quem lê trata como null.
+  n_pedido?: PedidoDeN | null;
   esteira: FotoDaEsteira | null;
 }
