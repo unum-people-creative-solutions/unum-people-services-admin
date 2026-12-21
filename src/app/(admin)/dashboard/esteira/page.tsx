@@ -52,7 +52,7 @@ function Secao({
       className={cn('min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6', apagado && 'opacity-60')}
     >
       {acao ? (
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-2">
           <h2 id={id} className="text-lg font-bold text-slate-900">
             {titulo}
           </h2>
@@ -148,13 +148,15 @@ function SeletorDeN({
           key={n}
           type="button"
           aria-pressed={pressionado === n}
-          disabled={enviando}
+          // `aria-disabled` e não `disabled`: o Chromium tira o foco do botão que ganha `disabled`, e quem
+          // usa o teclado perderia o lugar durante o envio. O clique é barrado em `escolher`.
+          aria-disabled={enviando || undefined}
           onClick={() => onEscolher(n)}
           className={cn(
             'inline-flex h-11 min-w-11 items-center justify-center border border-slate-300 text-sm font-semibold',
             '-ml-px first:ml-0 first:rounded-l-lg last:rounded-r-lg',
             'focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600',
-            'disabled:cursor-wait disabled:opacity-70',
+            'aria-disabled:cursor-wait aria-disabled:opacity-70',
             pressionado === n ? 'border-blue-700 bg-blue-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-50',
           )}
         >

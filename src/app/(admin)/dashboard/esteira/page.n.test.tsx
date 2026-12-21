@@ -56,7 +56,8 @@ const secaoMaquina = () => screen.getByRole('region', { name: 'Máquina' });
 const grupo = () => within(secaoMaquina()).getByRole('group', { name: 'Issues ao mesmo tempo' });
 const botao = (n: number) => within(grupo()).getByRole('button', { name: String(n) });
 const pressionados = () => NUMEROS.map((n) => botao(n).getAttribute('aria-pressed'));
-const desabilitados = () => NUMEROS.map((n) => (botao(n) as HTMLButtonElement).disabled);
+// Desabilitado durante o envio é `aria-disabled`: o atributo `disabled` tira o foco do botão tocado.
+const desabilitados = () => NUMEROS.map((n) => botao(n).getAttribute('aria-disabled') === 'true');
 const status = () => within(secaoMaquina()).getByRole('status');
 const tocar = (n: number) =>
   act(async () => {
