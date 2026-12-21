@@ -386,7 +386,8 @@ describe('link da ficha', () => {
     issue: 480,
     titulo: 'Esteira: a linha da issue mostra a ficha',
     repo_alvo: 'api',
-    desde: '2026-12-21T11:40:00Z',
+    // A issue chega em Aguardando publicação antes de a ficha abrir: o desde do item (11:30Z) e o da ficha (11:40Z) são instantes diferentes.
+    desde: '2026-12-21T11:30:00Z',
     publicando: null,
     aprovacao: { ficha: 243, desde: '2026-12-21T11:40:00Z' },
   };
@@ -404,6 +405,13 @@ describe('link da ficha', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     expect(nomes(r480)[4]).toBe('Development: agora');
     expect(estadosDe(r480)[4]).toBe('agora');
+  });
+
+  it('a linha da 480 mostra o desde da ficha (08:40) e não o desde do item (08:30)', async () => {
+    await abrir(respostaEmEtapasCom({ ...SEM_LINHAS, aguardando_publicacao: [aprovando] }));
+    const [r480] = linhas();
+    expect(within(r480).getByText('desde 08:40 do dia 21/12')).toBeInTheDocument();
+    expect(within(r480).queryByText('desde 08:30 do dia 21/12')).toBeNull();
   });
 
   it('Abrir a ficha de Esperando você continua, e a linha com aprovacao não o repete', async () => {

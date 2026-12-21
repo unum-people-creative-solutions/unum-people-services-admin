@@ -775,7 +775,6 @@ describe('link da ficha', () => {
       foto({ aguardando_publicacao: [aguardando({ issue: 481, aprovacao: { ficha: 17, desde: '2026-12-21T11:40:00Z' } })] }),
     );
     expect(l17.link?.texto).toBe('Aprovar a ficha');
-    expect(l17.link?.href).toMatch(/\/unum-people-workspace\/pull\/17$/);
     expect(l17.link?.href).toBe('https://github.com/unum-people-creative-solutions/unum-people-workspace/pull/17');
   });
 
