@@ -1,8 +1,6 @@
 import { instanteDoLog } from '@/lib/horarioDosLogs';
 import type {
-  AguardandoPublicacao,
   EtapaDaEsteira,
-  ExecucaoViva,
   FotoDaEsteira,
   ItemDaFila,
   ItemDoDono,
@@ -23,7 +21,7 @@ export interface Relogio {
 }
 
 const ORG = 'https://github.com/unum-people-creative-solutions';
-const SEM_ACAO_NOVA_S = 600;
+export const SEM_ACAO_NOVA_S = 600;
 
 const ROTULOS_DA_ETAPA: Record<EtapaDaEsteira, string> = {
   preparando: 'preparando',
@@ -59,7 +57,7 @@ export function formatarTempo(segundos: number): string {
 
 // Segundos de `instante` até agora, na conta da resposta: `lido_em` menos o instante, mais o que
 // passou desde a chegada. null quando o instante não é uma data.
-function segundosDoCampo(instante: string, relogio: Relogio): number | null {
+export function segundosDoCampo(instante: string, relogio: Relogio): number | null {
   const campo = instanteDoLog(instante);
   const lido = instanteDoLog(relogio.lidoEm);
   if (campo === null || lido === null) return null;
@@ -107,8 +105,14 @@ export function horaComSegundos(ms: number): string {
   return p ? `${p.hour}:${p.minute}:${p.second}` : '—';
 }
 
+// DD/MM em Brasília.
+export function diaDeBrasilia(instante: string): string {
+  const p = partes(instante);
+  return p ? `${p.day}/${p.month}` : '—';
+}
+
 // "desde 15:52 do dia 17/12"
-function desdeDe(instante: string | null): string | null {
+export function desdeDe(instante: string | null): string | null {
   if (!instante) return null;
   const p = partes(instante);
   return p ? `desde ${p.hour}:${p.minute} do dia ${p.day}/${p.month}` : null;
@@ -282,55 +286,9 @@ export function itemDoDono(item: ItemDoDono): ItemDoDonoVisto {
   }
 }
 
-// ---- rodando agora ----
-
-export interface ExecucaoVista {
-  titulo: string;
-  repo: string | null;
-  etapa: string;
-  // `<papel> <fatia> · <nivel>`; null sem sessão.
-  sessao: string | null;
-  naExecucao: string;
-  sessaoHa: string | null;
-  custo: string;
-  acao: { texto: string; ha: string } | null;
-  // O destaque "Sem ação nova há <tempo>", só de sessão aberta.
-  semAcaoNova: string | null;
-}
-
-export function execucaoViva(execucao: ExecucaoViva, relogio: Relogio): ExecucaoVista {
-  const { sessao, acao } = execucao;
-  let semAcaoNova: string | null = null;
-  if (sessao) {
-    // Conta a última ação; sem ação, o início da sessão (S1-6).
-    const parado = segundosDoCampo(acao ? acao.em : sessao.inicio, relogio);
-    if (parado !== null && parado >= SEM_ACAO_NOVA_S) semAcaoNova = `Sem ação nova há ${formatarTempo(parado)}`;
-  }
-  const sessoes = `${execucao.sessoes} ${execucao.sessoes === 1 ? 'sessão terminada' : 'sessões terminadas'}`;
-  return {
-    titulo: `#${execucao.issue} ${execucao.titulo}`,
-    repo: execucao.repo_alvo,
-    etapa: rotuloDaEtapa(execucao.etapa),
-    sessao: sessao
-      ? `${rotuloDoPapel(sessao.papel)}${sessao.fatia ? ` ${sessao.fatia}` : ''} · ${sessao.nivel}`
-      : null,
-    naExecucao: `na execução há ${tempoDoCampo(execucao.inicio, relogio)}`,
-    sessaoHa: sessao ? `sessão há ${tempoDoCampo(sessao.inicio, relogio)}` : null,
-    custo: `${formatarDinheiro(execucao.custo_usd)} em ${sessoes}`,
-    acao: acao ? { texto: acao.texto, ha: `há ${tempoDoCampo(acao.em, relogio)}` } : null,
-    semAcaoNova,
-  };
-}
-
 // ---- na fila ----
 
-export interface ItemDaFilaVisto {
-  titulo: string;
-  repo: string | null;
-  espera: string;
-}
-
-function esperaDaFila(item: ItemDaFila, indice: number): string {
+export function esperaDaFila(item: ItemDaFila, indice: number): string {
   const espera = item.espera;
   if (!espera) return indice === 0 ? 'Próxima a começar' : 'Na fila';
   switch (espera.tipo) {
@@ -345,15 +303,7 @@ function esperaDaFila(item: ItemDaFila, indice: number): string {
   }
 }
 
-export function itemDaFila(item: ItemDaFila, indice: number): ItemDaFilaVisto {
-  return { titulo: `#${item.issue} ${item.titulo}`, repo: item.repo_alvo, espera: esperaDaFila(item, indice) };
-}
-
-// ---- aguardando publicação e terminadas ----
-
-export function itemAguardandoPublicacao(item: AguardandoPublicacao) {
-  return { titulo: `#${item.issue} ${item.titulo}`, repo: item.repo_alvo, desde: desdeDe(item.desde) };
-}
+// ---- terminadas ----
 
 const INICIO_DO_RESULTADO: Record<Exclude<ResultadoDaTerminada, 'publicada_em_development' | 'interrompida'>, string> = {
   precisa_do_dono: 'Parou',

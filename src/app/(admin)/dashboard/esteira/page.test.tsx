@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import EsteiraPage from './page';
 import { esteiraService } from '@/services/esteiraService';
 import { ITEM_426, RESPOSTA, renderizar, respostaCom } from '@/test/esteiraAoVivo';
-import type { RespostaDaEsteira } from '@/types/esteiraAoVivo';
+import type { ItemDoDono, RespostaDaEsteira } from '@/types/esteiraAoVivo';
 
 vi.mock('@/lib/cognito', () => ({ userPool: {} }));
 
@@ -26,20 +26,20 @@ async function abrir(resposta: RespostaDaEsteira) {
 }
 
 const secao = (nome: RegExp | string) => screen.getByRole('region', { name: nome });
-const TITULOS = [
-  'Esperando você (1)',
-  'Rodando agora (1)',
-  'Na fila (1)',
-  'Aguardando publicação (1)',
-  'Terminadas nas últimas 24 h (1)',
-  'Máquina',
-];
+// esteira-em-etapas S1-8: o trilho no topo; saem Rodando agora, Na fila e Aguardando publicação.
+const TITULOS = ['Issues por etapa (3)', 'Esperando você (1)', 'Terminadas nas últimas 24 h (1)', 'Máquina'];
+const SECOES_QUE_SAIRAM = ['Rodando agora', 'Na fila', 'Aguardando publicação'];
+const TODAS_VAZIAS = { execucoes: [], terminadas: [], fila: [], esperando_o_dono: [], aguardando_publicacao: [] };
 
 describe('Esteira ao vivo', () => {
-  it('mostra a faixa e as seis seções nesta ordem', async () => {
+  it('mostra a faixa e as cinco seções nesta ordem, sem as três que saíram', async () => {
     await abrir(RESPOSTA);
     const titulos = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(titulos).toEqual(TITULOS);
+    for (const saiu of SECOES_QUE_SAIRAM) {
+      expect(screen.queryByRole('heading', { name: new RegExp(`^${saiu}`) })).toBeNull();
+    }
+    // A faixa, depois as quatro seções: cinco elementos nessa ordem.
     const faixa = screen.getByText('Ao vivo · atualizado há 15 s');
     const primeiro = screen.getByRole('heading', { level: 2, name: TITULOS[0] });
     expect(faixa.compareDocumentPosition(primeiro) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -49,7 +49,7 @@ describe('Esteira ao vivo', () => {
   it('a contagem acompanha a lista', async () => {
     await abrir(respostaCom({ esperando_o_dono: [RESPOSTA.esteira!.esperando_o_dono[0], ITEM_426] }));
     expect(screen.getByRole('heading', { level: 2, name: 'Esperando você (2)' })).toBeInTheDocument();
-    const vazia = respostaCom({ execucoes: [], terminadas: [], fila: [], esperando_o_dono: [], aguardando_publicacao: [] });
+    const vazia = respostaCom(TODAS_VAZIAS);
     expect(vazia.esteira!.execucoes).toHaveLength(0);
   });
 
@@ -64,7 +64,7 @@ describe('Esteira ao vivo', () => {
     for (const sinal of ['ao_vivo', 'atrasado'] as const) {
       const { unmount: sair } = await abrir(respostaCom({}, { sinal }));
       expect(document.querySelectorAll('[data-apagado]')).toHaveLength(0);
-      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(6);
+      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(4);
       sair();
     }
   });
@@ -80,14 +80,45 @@ describe('Esteira ao vivo', () => {
     expect(screen.queryAllByRole('heading', { level: 2 })).toHaveLength(0);
   });
 
-  it('seção vazia', async () => {
-    await abrir(respostaCom({ execucoes: [], terminadas: [], fila: [], esperando_o_dono: [], aguardando_publicacao: [] }));
+  it('sem nenhuma issue a seção diz a frase de vazio', async () => {
+    await abrir(respostaCom({ ...TODAS_VAZIAS, publicadas: [] }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Issues por etapa (0)' })).toBeInTheDocument();
+    expect(
+      within(secao(/^Issues por etapa/)).getByText('Nenhuma issue na esteira agora nem publicada nos últimos 7 dias.'),
+    ).toBeInTheDocument();
+    expect(within(secao(/^Issues por etapa/)).queryAllByRole('listitem')).toHaveLength(0);
+    // As outras seções dizem o que diziam.
     expect(screen.getByText('Nada esperando você.')).toBeInTheDocument();
-    expect(screen.getByText('Nada rodando agora.')).toBeInTheDocument();
-    expect(screen.getByText('Fila vazia.')).toBeInTheDocument();
-    expect(screen.getByText('Nada aguardando publicação.')).toBeInTheDocument();
     expect(screen.getByText('Nada terminou nas últimas 24 h.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Esperando você (0)' })).toBeInTheDocument();
+  });
+
+  it('Esperando você mostra os 8 tipos, inclusive os que também viram linha', async () => {
+    const base = { desde: null, motivo: null, pr: null, sha: null, etapa: null } as const;
+    const itens: ItemDoDono[] = [
+      { ...base, tipo: 'precisa_do_dono', issue: 501, titulo: 'Precisa', etapa: 'provas' },
+      { ...base, tipo: 'mesclar_pr', issue: 502, titulo: 'Mesclar', pr: { repo: 'unum-people-workspace', numero: 9 } },
+      { ...base, tipo: 'aprovar_ficha', issue: null, titulo: 'Ficha', pr: { repo: 'unum-people-docs', numero: 3 } },
+      { ...base, tipo: 'rodar_instalador', issue: null, titulo: null, sha: '77c0d1a' },
+      { ...base, tipo: 'atualizacao_recusada', issue: null, titulo: null, sha: '77c0d1a' },
+      { ...base, tipo: 'problema_da_maquina', issue: 503, titulo: 'Máquina' },
+      { ...base, tipo: 'card_sem_execucao', issue: 504, titulo: 'Sem execução', motivo: 'Em execução' },
+      { ...base, tipo: 'distribuidor_desligado', issue: null, titulo: null },
+    ];
+    await abrir(respostaCom({ ...TODAS_VAZIAS, esperando_o_dono: itens }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Esperando você (8)' })).toBeInTheDocument();
+    const cartoes = within(secao(/^Esperando você/)).getAllByRole('listitem');
+    expect(cartoes).toHaveLength(8);
+    expect(within(cartoes[0]).getByText('#501 Precisa')).toBeInTheDocument();
+    expect(within(cartoes[1]).getByText('#502 Mesclar')).toBeInTheDocument();
+    expect(within(cartoes[2]).getByText('Ficha de produção #3: Ficha')).toBeInTheDocument();
+    expect(within(cartoes[3]).getByText('A esteira precisa do instalador (77c0d1a)')).toBeInTheDocument();
+    expect(within(cartoes[4]).getByText('A esteira não se atualizou para 77c0d1a')).toBeInTheDocument();
+    expect(within(cartoes[5]).getByText('#503 não começa: problema da máquina')).toBeInTheDocument();
+    expect(within(cartoes[6]).getByText('#504 está em Em execução sem execução na máquina')).toBeInTheDocument();
+    expect(within(cartoes[7]).getByText('O distribuidor está desligado')).toBeInTheDocument();
+    // Os 4 com issue também viram linha do trilho; os outros 4 não.
+    expect(screen.getByRole('heading', { level: 2, name: 'Issues por etapa (4)' })).toBeInTheDocument();
   });
 
   it('esperando você mostra os dois itens do exemplo', async () => {
@@ -116,55 +147,8 @@ describe('Esteira ao vivo', () => {
     expect(within(secao(/Esperando você/)).queryByRole('link')).toBeNull();
   });
 
-  it('rodando agora mostra a execução 427', async () => {
+  it('terminadas mostra o que o plano pede', async () => {
     await abrir(RESPOSTA);
-    const execucao = within(secao(/Rodando agora/)).getByRole('listitem');
-    expect(within(execucao).getByText('#427 Unum Bio: painel mais simples, com o cartão, o compartilhar com a plaquinha')).toBeInTheDocument();
-    expect(within(execucao).getByText('bio')).toBeInTheDocument();
-    expect(within(execucao).getByText('construção')).toBeInTheDocument();
-    expect(within(execucao).getByText('construção S1 · sonnet-high')).toBeInTheDocument();
-    expect(within(execucao).getByText('na execução há 20 min')).toBeInTheDocument();
-    expect(within(execucao).getByText('sessão há 8 min')).toBeInTheDocument();
-    expect(within(execucao).getByText('US$ 1,48 em 1 sessão terminada')).toBeInTheDocument();
-    expect(within(execucao).getByText('editando src/app/painel/page.tsx')).toBeInTheDocument();
-    expect(within(execucao).getByText('há 23 s')).toBeInTheDocument();
-    expect(within(execucao).queryByText(/Sem ação nova/)).toBeNull();
-  });
-
-  it('rodando agora destaca a sessão sem ação nova', async () => {
-    const parada = structuredClone(RESPOSTA.esteira!.execucoes[0]);
-    parada.acao = { texto: 'rodando go test ./...', em: '2026-12-17T21:50:35Z' };
-    await abrir(respostaCom({ execucoes: [parada] }));
-    const execucao = within(secao(/Rodando agora/)).getByRole('listitem');
-    expect(within(execucao).getByText('Sem ação nova há 10 min')).toBeInTheDocument();
-  });
-
-  it('a fila sai na ordem recebida', async () => {
-    const [primeiro] = RESPOSTA.esteira!.fila;
-    const fila = [
-      { ...primeiro, issue: 440, titulo: 'Terceira na ordem', ordem: 30, espera: null },
-      { ...primeiro, issue: 428, titulo: 'Primeira na ordem', ordem: 10 },
-      { ...primeiro, issue: 429, titulo: 'Segunda na ordem', ordem: 20, repo_alvo: 'api', espera: null },
-    ];
-    await abrir(respostaCom({ fila }));
-    const itens = within(secao(/Na fila/)).getAllByRole('listitem');
-    expect(itens.map((li) => within(li).getByText(/^#\d+ /).textContent)).toEqual([
-      '#440 Terceira na ordem',
-      '#428 Primeira na ordem',
-      '#429 Segunda na ordem',
-    ]);
-    expect(within(itens[0]).getByText('Próxima a começar')).toBeInTheDocument();
-    expect(within(itens[1]).getByText('Espera #426, #427')).toBeInTheDocument();
-    expect(within(itens[2]).getByText('Na fila')).toBeInTheDocument();
-    expect(within(itens[2]).getByText('api')).toBeInTheDocument();
-  });
-
-  it('aguardando publicação e terminadas mostram o que o plano pede', async () => {
-    await abrir(RESPOSTA);
-    const publicacao = within(secao(/Aguardando publicação/)).getByRole('listitem');
-    expect(within(publicacao).getByText('#424 Unum Bio na API: os dados do cartão de visita, o arquivo de contato e')).toBeInTheDocument();
-    expect(within(publicacao).getByText('api')).toBeInTheDocument();
-    expect(within(publicacao).getByText('desde 13:10 do dia 17/12')).toBeInTheDocument();
     const terminada = within(secao(/Terminadas nas últimas 24 h/)).getByRole('listitem');
     expect(within(terminada).getByText('#431 Fichas automáticas: a detecção só roda quando há o que conferir')).toBeInTheDocument();
     expect(within(terminada).getByText('16:55')).toBeInTheDocument();
@@ -198,10 +182,12 @@ describe('Esteira ao vivo', () => {
       expect(link).toHaveAttribute('target', '_blank');
       expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     }
-    expect(screen.getByRole('link', { name: 'Abrir o PR' })).toHaveAttribute(
-      'href',
-      'https://github.com/unum-people-creative-solutions/unum-people-workspace/pull/216',
-    );
+    // O PR abre da linha do trilho e do cartão de Esperando você: os dois com o mesmo link.
+    const abrirOPr = screen.getAllByRole('link', { name: 'Abrir o PR' });
+    expect(abrirOPr).toHaveLength(2);
+    for (const link of abrirOPr) {
+      expect(link).toHaveAttribute('href', 'https://github.com/unum-people-creative-solutions/unum-people-workspace/pull/216');
+    }
   });
 
   it('texto da resposta aparece como texto', async () => {
@@ -212,7 +198,9 @@ describe('Esteira ao vivo', () => {
     const { container } = await abrir(respostaCom({ execucoes: [execucao] }));
     expect(container.querySelector('script')).toBeNull();
     expect(document.querySelector('script')).toBeNull();
-    expect(screen.getByText(`#427 ${perigo}`)).toBeInTheDocument();
-    expect(screen.getByText(perigo)).toBeInTheDocument();
+    // O título e a ação saem como texto na linha do trilho.
+    const linha = within(secao(/^Issues por etapa/)).getAllByRole('listitem')[0];
+    expect(within(linha).getByText(perigo)).toBeInTheDocument();
+    expect(within(linha).getByText(`${perigo} · há 23 s`)).toBeInTheDocument();
   });
 });

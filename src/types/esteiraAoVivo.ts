@@ -113,6 +113,12 @@ export interface ItemDoDono {
   motivo: string | null;
   pr: PrDaEsteira | null;
   sha: string | null;
+  // Onde a execução parou (esteira-em-etapas, door 2 da API). Ausente numa API anterior; null quando a
+  // máquina não sabe a etapa. Quem lê trata ausente como null.
+  etapa?: EtapaDaEsteira | null;
+  // A chave do quadro do repositório da issue (`workspace`, `bio`), como em `fila` e `execucoes`.
+  // Ausente numa API ou máquina que ainda não a mandam; quem lê trata ausente como null.
+  repo_alvo?: string | null;
 }
 
 export interface AguardandoPublicacao {
@@ -120,6 +126,15 @@ export interface AguardandoPublicacao {
   titulo: string;
   repo_alvo: string | null;
   desde: string | null;
+}
+
+// Issue em Publicada há até 7 dias (esteira-em-etapas, door 2 da API). `desde` é o instante em que o
+// card foi para Publicada.
+export interface Publicada {
+  issue: number;
+  titulo: string;
+  repo_alvo: string | null;
+  desde: string;
 }
 
 export interface ErroDaMaquina {
@@ -141,6 +156,8 @@ export interface FotoDaEsteira {
   fila: ItemDaFila[];
   esperando_o_dono: ItemDoDono[];
   aguardando_publicacao: AguardandoPublicacao[];
+  // Ausente numa API anterior ao door 2: quem lê trata como lista vazia.
+  publicadas?: Publicada[];
   erros: ErroDaMaquina[];
 }
 
