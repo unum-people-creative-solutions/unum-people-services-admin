@@ -309,3 +309,73 @@ describe('diferenças da prévia', () => {
     expect(within(r459).getByText('parou: Verifier').compareDocumentPosition(motivo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
+
+describe('status na hora', () => {
+  it('a página mostra a 427 em Publicado agora e a 473 com Instala quando a #469 terminar', async () => {
+    await abrir(
+      respostaEmEtapasCom({
+        ...SEM_LINHAS,
+        aguardando_publicacao: [
+          {
+            issue: 427,
+            titulo: 'Unum Bio: painel mais simples',
+            repo_alvo: 'bio',
+            desde: '2026-12-21T10:58:53Z',
+            publicando: { ficha: 240, desde: '2026-12-21T10:58:53Z' },
+            instalacao: null,
+          },
+          {
+            issue: 473,
+            titulo: 'Esteira: o status na hora',
+            repo_alvo: 'workspace',
+            desde: '2026-12-21T11:19:53Z',
+            publicando: null,
+            instalacao: { depois_de: [469], instalador: false },
+          },
+        ],
+      }),
+    );
+    expect(screen.getByRole('heading', { level: 2, name: 'Issues por etapa (2)' })).toBeInTheDocument();
+    const [r427, r473] = linhas();
+    expect(issueDa(r427)).toBe('#427');
+    expect(within(r427).getByText('Publicando…')).toBeInTheDocument();
+    expect(within(r427).getByText('Ficha #240')).toBeInTheDocument();
+    expect(within(r427).getByText('desde 07:58 do dia 21/12')).toBeInTheDocument();
+    expect(issueDa(r473)).toBe('#473');
+    expect(within(r473).getByText('Instala quando a #469 terminar')).toBeInTheDocument();
+    for (const linha of [r427, r473]) {
+      expect(nomes(linha)[5]).toBe('Publicado: agora');
+      expect(estadosDe(linha)[5]).toBe('agora');
+    }
+  });
+
+  it('a página mostra a publicação que falhou em Esperando você, com o link da ficha, e sem linha no trilho', async () => {
+    const falhou: ItemDoDono = {
+      tipo: 'publicacao_falhou',
+      issue: 427,
+      titulo: 'Unum Bio: painel mais simples',
+      desde: '2026-12-21T11:01:15Z',
+      motivo: 'a publicação terminou e a ficha não foi ao ar; veja o resumo na ficha',
+      pr: { repo: 'unum-people-workspace', numero: 240 },
+      sha: null,
+      etapa: null,
+    };
+    await abrir(respostaEmEtapasCom({ ...SEM_LINHAS, esperando_o_dono: [falhou] }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Issues por etapa (0)' })).toBeInTheDocument();
+    expect(within(secao()).queryAllByRole('listitem')).toHaveLength(0);
+    const esperando = screen.getByRole('region', { name: 'Esperando você (1)' });
+    expect(within(esperando).getByText('A publicação da ficha #240 falhou')).toBeInTheDocument();
+    expect(
+      within(esperando).getByText('Motivo: a publicação terminou e a ficha não foi ao ar; veja o resumo na ficha'),
+    ).toBeInTheDocument();
+    expect(
+      within(esperando).getByText('Veja o resumo na ficha. Para tentar de novo, aprove a ficha outra vez.'),
+    ).toBeInTheDocument();
+    expect(within(esperando).getByText('desde 08:01 do dia 21/12')).toBeInTheDocument();
+    expect(within(esperando).getByRole('link', { name: 'Abrir a ficha' })).toHaveAttribute(
+      'href',
+      `${CAMINHO}/unum-people-workspace/pull/240`,
+    );
+    expect(within(esperando).queryByText('Tipo novo; veja no GitHub.')).toBeNull();
+  });
+});

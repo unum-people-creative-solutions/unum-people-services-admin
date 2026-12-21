@@ -237,6 +237,13 @@ export function itemDoDono(item: ItemDoDono): ItemDoDonoVisto {
         acao: 'Revise a ficha e aprove no GitHub (Approve ou /autorizo).',
         link: linkDoPrDoItem(item, 'Abrir a ficha'),
       };
+    case 'publicacao_falhou':
+      return {
+        ...comum,
+        titulo: `A publicação da ficha #${item.pr?.numero} falhou`,
+        acao: 'Veja o resumo na ficha. Para tentar de novo, aprove a ficha outra vez.',
+        link: linkDoPrDoItem(item, 'Abrir a ficha'),
+      };
     case 'rodar_instalador':
       return {
         ...comum,
