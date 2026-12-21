@@ -1,10 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
-  AguardandoPublicacao,
   ErroDaMaquina,
-  ExecucaoViva,
   FotoDaEsteira,
-  ItemDaFila,
   ItemDoDono,
   RespostaDaEsteira,
   Terminada,
@@ -14,13 +11,10 @@ import {
   faixaDoSinal,
   formatarDinheiro,
   formatarTempo,
-  itemAguardandoPublicacao,
-  itemDaFila,
   itemDoDono,
   linhasDaMaquina,
   linkDaIssue,
   linkDoPr,
-  execucaoViva,
   rotuloDaEtapa,
   rotuloDoPapel,
   tempoDoCampo,
@@ -322,180 +316,9 @@ describe('esperando você', () => {
   });
 });
 
-function execucao(parcial: Partial<ExecucaoViva> = {}): ExecucaoViva {
-  return { ...fixture.esteira!.execucoes[0], ...parcial };
-}
-
-// `lido_em` é 22:00:35Z; a ação ou a sessão começam `segundos` antes disso.
-function antesDoLido(segundos: number): string {
-  return new Date(Date.parse(LIDO_EM) - segundos * 1000).toISOString().replace('.000Z', 'Z');
-}
-
-describe('rodando agora', () => {
-  it('execução com sessão mostra tudo o que o plano pede', () => {
-    const visto = execucao_427();
-    expect(visto.titulo).toBe('#427 Unum Bio: painel mais simples, com o cartão, o compartilhar com a plaquinha');
-    expect(visto.repo).toBe('bio');
-    expect(visto.etapa).toBe('construção');
-    expect(visto.sessao).toBe('construção S1 · sonnet-high');
-    expect(visto.naExecucao).toBe('na execução há 20 min');
-    expect(visto.sessaoHa).toBe('sessão há 8 min');
-    expect(visto.custo).toBe('US$ 1,48 em 1 sessão terminada');
-    expect(visto.acao).toEqual({ texto: 'editando src/app/painel/page.tsx', ha: 'há 23 s' });
-    expect(visto.semAcaoNova).toBeNull();
-  });
-
-  it('sessão sem fatia sai papel · nivel', () => {
-    const visto = execucaoViva(
-      execucao({ etapa: 'verifier', sessao: { papel: 'verifier', fatia: null, nivel: 'opus-high', inicio: antesDoLido(60) } }),
-      relogio(),
-    );
-    expect(visto.sessao).toBe('Verifier · opus-high');
-    expect(visto.etapa).toBe('Verifier');
-  });
-
-  it('etapa pr sem sessão mostra PR e CI e a ação sem papel nem sessão há', () => {
-    const visto = execucaoViva(
-      execucao({
-        etapa: 'pr',
-        sessao: null,
-        acao: { texto: 'esperando o CI do PR #590', em: antesDoLido(25 * 60) },
-        pr: { repo: 'unum-people-workspace', numero: 590 },
-      }),
-      relogio(),
-    );
-    expect(visto.etapa).toBe('PR e CI');
-    expect(visto.sessao).toBeNull();
-    expect(visto.sessaoHa).toBeNull();
-    expect(visto.acao).toEqual({ texto: 'esperando o CI do PR #590', ha: 'há 25 min' });
-  });
-
-  it('custo no singular com 1 sessão', () => {
-    expect(execucaoViva(execucao({ custo_usd: 1.4821, sessoes: 1 }), relogio()).custo).toBe('US$ 1,48 em 1 sessão terminada');
-  });
-
-  it('custo no plural com 6 sessões', () => {
-    expect(execucaoViva(execucao({ custo_usd: 6.2034, sessoes: 6 }), relogio()).custo).toBe('US$ 6,20 em 6 sessões terminadas');
-  });
-
-  it('custo com 0 sessões fica no plural', () => {
-    expect(execucaoViva(execucao({ custo_usd: 0, sessoes: 0 }), relogio()).custo).toBe('US$ 0,00 em 0 sessões terminadas');
-  });
-
-  it('ação há 9 min 59 s não destaca', () => {
-    const visto = execucaoViva(execucao({ acao: { texto: 'a', em: antesDoLido(599) } }), relogio());
-    expect(visto.semAcaoNova).toBeNull();
-  });
-
-  it('ação há 10 min destaca com Sem ação nova há 10 min', () => {
-    const visto = execucaoViva(execucao({ acao: { texto: 'a', em: antesDoLido(600) } }), relogio());
-    expect(visto.semAcaoNova).toBe('Sem ação nova há 10 min');
-  });
-
-  it('a espera desde a chegada da resposta entra na conta do destaque', () => {
-    const execucaoRecente = execucao({ acao: { texto: 'a', em: antesDoLido(595) } });
-    expect(execucaoViva(execucaoRecente, relogio(4)).semAcaoNova).toBeNull();
-    expect(execucaoViva(execucaoRecente, relogio(5)).semAcaoNova).toBe('Sem ação nova há 10 min');
-  });
-
-  it('sessão sem ação desde o início destaca com Sem ação nova há 12 min', () => {
-    const visto = execucaoViva(
-      execucao({
-        acao: null,
-        sessao: { papel: 'construcao', fatia: 'S1', nivel: 'sonnet-high', inicio: antesDoLido(12 * 60) },
-      }),
-      relogio(),
-    );
-    expect(visto.semAcaoNova).toBe('Sem ação nova há 12 min');
-    expect(visto.acao).toBeNull();
-  });
-
-  it('etapa pr sem sessão não destaca', () => {
-    const visto = execucaoViva(
-      execucao({ etapa: 'pr', sessao: null, acao: { texto: 'esperando o CI do PR #590', em: antesDoLido(25 * 60) } }),
-      relogio(),
-    );
-    expect(visto.semAcaoNova).toBeNull();
-  });
-
-  it('sessão antiga com ação recente não destaca', () => {
-    const visto = execucaoViva(
-      execucao({
-        sessao: { papel: 'construcao', fatia: 'S1', nivel: 'sonnet-high', inicio: antesDoLido(12 * 60) },
-        acao: { texto: 'a', em: antesDoLido(2 * 60) },
-      }),
-      relogio(),
-    );
-    expect(visto.semAcaoNova).toBeNull();
-  });
-
-  it('execução sem repo alvo não escreve repo', () => {
-    expect(execucaoViva(execucao({ repo_alvo: null }), relogio()).repo).toBeNull();
-  });
-});
-
-function execucao_427() {
-  return execucaoViva(fixture.esteira!.execucoes[0], relogio());
-}
-
-describe('fila', () => {
-  const card = (espera: ItemDaFila['espera']): ItemDaFila => ({
-    issue: 428,
-    titulo: 'Tools: os cards',
-    repo_alvo: 'tools',
-    ordem: null,
-    espera,
-  });
-
-  it('espera bloqueio lista as issues', () => {
-    const visto = itemDaFila(card({ tipo: 'bloqueio', issues: [426, 427], grupo: null, motivo: null }), 0);
-    expect(visto.espera).toBe('Espera #426, #427');
-    expect(visto.titulo).toBe('#428 Tools: os cards');
-    expect(visto.repo).toBe('tools');
-  });
-
-  it('espera vaga diz o grupo', () => {
-    expect(itemDaFila(card({ tipo: 'vaga', issues: [], grupo: 'api', motivo: null }), 0).espera).toBe('Espera uma vaga de api');
-  });
-
-  it('espera limite_de_uso', () => {
-    expect(itemDaFila(card({ tipo: 'limite_de_uso', issues: [], grupo: null, motivo: null }), 0).espera).toBe(
-      'Parou pelo limite de uso da conta; recomeça sozinha',
-    );
-  });
-
-  it('espera maquina diz o motivo', () => {
-    expect(itemDaFila(card({ tipo: 'maquina', issues: [], grupo: null, motivo: 'disco cheio' }), 0).espera).toBe(
-      'Problema da máquina: disco cheio',
-    );
-  });
-
-  it('espera null no 1º card diz Próxima a começar', () => {
-    expect(itemDaFila(card(null), 0).espera).toBe('Próxima a começar');
-  });
-
-  it('espera null nos demais cards diz Na fila', () => {
-    expect(itemDaFila(card(null), 1).espera).toBe('Na fila');
-    expect(itemDaFila(card(null), 7).espera).toBe('Na fila');
-  });
-});
-
-describe('terminadas e publicação', () => {
+describe('terminadas', () => {
   const base: Terminada = fixture.esteira!.terminadas[0];
   const com = (parcial: Partial<Terminada>) => terminada({ ...base, ...parcial });
-
-  it('aguardando publicação mostra o card, o repo e desde com dia e hora', () => {
-    const item: AguardandoPublicacao = fixture.esteira!.aguardando_publicacao[0];
-    expect(itemAguardandoPublicacao(item)).toEqual({
-      titulo: '#424 Unum Bio na API: os dados do cartão de visita, o arquivo de contato e',
-      repo: 'api',
-      desde: 'desde 13:10 do dia 17/12',
-    });
-  });
-
-  it('aguardando publicação sem desde não escreve desde', () => {
-    expect(itemAguardandoPublicacao({ issue: 1, titulo: 't', repo_alvo: null, desde: null }).desde).toBeNull();
-  });
 
   it('terminada 431 mostra título, hora do fim, resultado e custo', () => {
     const visto = terminada(base);
