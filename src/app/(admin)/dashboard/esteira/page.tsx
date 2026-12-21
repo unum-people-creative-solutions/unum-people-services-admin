@@ -1,22 +1,26 @@
 'use client';
 
-import { useEffect, useId, useState, type ReactNode } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ErroDaSecao, EsqueletoDaSecao } from '@/components/jornada/EstadoDaSecao';
 import { ApiError } from '@/lib/apiError';
 import { LinkExterno, Repo, TEXTO } from '@/components/esteira/PecasDaEsteira';
 import { TrilhoDasIssues } from '@/components/esteira/TrilhoDasIssues';
 import { faixaDoSinal, horaComSegundos, itemDoDono, linhasDaMaquina, terminada } from '@/lib/esteiraAoVivo';
 import { aVista, contarPublicadas, esteiraEmEtapas } from '@/lib/esteiraEmEtapas';
+import { textoDoErroDoN, textosDoN } from '@/lib/esteiraN';
 import { cn } from '@/lib/utils';
 import { esteiraService } from '@/services/esteiraService';
-import type { FotoDaEsteira, RespostaDaEsteira, SinalDaEsteira } from '@/types/esteiraAoVivo';
+import type { FotoDaEsteira, PedidoDeN, RespostaDaEsteira, SinalDaEsteira } from '@/types/esteiraAoVivo';
 
 // esteira-ao-vivo S1 e esteira-em-etapas S1: cada issue num trilho de 6 etapas e o que espera pelo
 // dono, no PC e no celular. Os textos, os tempos e os links vêm de lib/esteiraAoVivo e de
 // lib/esteiraEmEtapas; esta página só os monta e cuida da consulta.
 
 const INTERVALO_MS = 15_000;
+const CHAVE_DA_CONSULTA = ['esteira-ao-vivo'];
+// A faixa do seletor de N (esteira-n-pelo-painel): o operador escolhe de 1 a 5.
+const NUMEROS_DO_N = [1, 2, 3, 4, 5] as const;
 
 const ehProibido = (erro: unknown) => erro instanceof ApiError && erro.status === 403;
 
@@ -28,7 +32,18 @@ const COR_DA_FAIXA: Record<SinalDaEsteira, string> = {
   ilegivel: 'border-red-200 bg-red-50 text-red-800',
 };
 
-function Secao({ titulo, apagado, children }: { titulo: string; apagado: boolean; children: ReactNode }) {
+function Secao({
+  titulo,
+  apagado,
+  acao,
+  children,
+}: {
+  titulo: string;
+  apagado: boolean;
+  // O que fica no cabeçalho, ao lado do título (o seletor de N da seção Máquina).
+  acao?: ReactNode;
+  children: ReactNode;
+}) {
   const id = useId();
   return (
     <section
@@ -36,9 +51,18 @@ function Secao({ titulo, apagado, children }: { titulo: string; apagado: boolean
       data-apagado={apagado ? 'true' : undefined}
       className={cn('min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6', apagado && 'opacity-60')}
     >
-      <h2 id={id} className="text-lg font-bold text-slate-900">
-        {titulo}
-      </h2>
+      {acao ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-2">
+          <h2 id={id} className="text-lg font-bold text-slate-900">
+            {titulo}
+          </h2>
+          {acao}
+        </div>
+      ) : (
+        <h2 id={id} className="text-lg font-bold text-slate-900">
+          {titulo}
+        </h2>
+      )}
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -105,11 +129,100 @@ function Terminadas({ foto, apagado }: { foto: FotoDaEsteira; apagado: boolean }
   );
 }
 
-function Maquina({ foto, apagado }: { foto: FotoDaEsteira; apagado: boolean }) {
-  const linhas = linhasDaMaquina(foto);
+// esteira-n-pelo-painel S1: o seletor de 1 a 5 ao lado do título. O toque grava na hora (PUT), e o
+// botão pressionado é o do pedido do painel; o que vale, de onde veio e quando a máquina leu estão
+// nas linhas de `textosDoN`, na região de status.
+function SeletorDeN({
+  pressionado,
+  enviando,
+  onEscolher,
+}: {
+  pressionado: number | null;
+  enviando: boolean;
+  onEscolher: (n: number) => void;
+}) {
   return (
-    <Secao titulo="Máquina" apagado={apagado}>
-      <ul className="space-y-1 text-sm text-slate-700">
+    <div role="group" aria-label="Issues ao mesmo tempo" className="inline-flex shrink-0 items-center">
+      {NUMEROS_DO_N.map((n) => (
+        <button
+          key={n}
+          type="button"
+          aria-pressed={pressionado === n}
+          // `aria-disabled` e não `disabled`: o Chromium tira o foco do botão que ganha `disabled`, e quem
+          // usa o teclado perderia o lugar durante o envio. O clique é barrado em `escolher`.
+          aria-disabled={enviando || undefined}
+          onClick={() => onEscolher(n)}
+          className={cn(
+            'inline-flex h-11 min-w-11 items-center justify-center border border-slate-300 text-sm font-semibold',
+            '-ml-px first:ml-0 first:rounded-l-lg last:rounded-r-lg',
+            'focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600',
+            'aria-disabled:cursor-wait aria-disabled:opacity-70',
+            pressionado === n ? 'border-blue-700 bg-blue-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-50',
+          )}
+        >
+          {n}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Maquina({ foto, pedido, apagado }: { foto: FotoDaEsteira; pedido: PedidoDeN | null; apagado: boolean }) {
+  const linhas = linhasDaMaquina(foto);
+  const queryClient = useQueryClient();
+  // Dois toques antes de a tela redesenhar passam pelo `useMutation` duas vezes: a trava é a deste ref.
+  const emVoo = useRef(false);
+  const pedirN = useMutation({
+    mutationFn: (n: number) => esteiraService.pedirN(n),
+    // Uma consulta que já saiu volta com o pedido de antes e desfaria o de agora: sai da frente.
+    onMutate: () => queryClient.cancelQueries({ queryKey: CHAVE_DA_CONSULTA }),
+    onSuccess: async ({ n_pedido }) => {
+      await queryClient.cancelQueries({ queryKey: CHAVE_DA_CONSULTA });
+      // O "há X s" da tela conta de `dataUpdatedAt`: o pedido novo não é uma leitura nova da esteira,
+      // então a hora da última chegada fica a mesma (sem isto a faixa e o trilho recuariam no tempo).
+      queryClient.setQueryData<RespostaDaEsteira>(
+        CHAVE_DA_CONSULTA,
+        (atual) => (atual ? { ...atual, n_pedido } : atual),
+        { updatedAt: queryClient.getQueryState(CHAVE_DA_CONSULTA)?.dataUpdatedAt },
+      );
+    },
+    onSettled: () => {
+      emVoo.current = false;
+    },
+  });
+  const escolher = (n: number) => {
+    if (emVoo.current) return;
+    // O toque no botão já pressionado não manda PUT, mas é o próximo toque: a mensagem de erro some.
+    if (n === pedido?.n) {
+      pedirN.reset();
+      return;
+    }
+    emVoo.current = true;
+    pedirN.mutate(n);
+  };
+  const salvando = pedirN.isPending;
+  const pressionado = salvando ? pedirN.variables : (pedido?.n ?? null);
+  const textos = textosDoN(pedido, foto.maquina);
+  return (
+    <Secao
+      titulo="Máquina"
+      apagado={apagado}
+      acao={<SeletorDeN pressionado={pressionado} enviando={salvando} onEscolher={escolher} />}
+    >
+      <div role="status" className="space-y-1 text-sm text-slate-700">
+        {salvando && <p className={TEXTO}>{`Salvando ${pedirN.variables}…`}</p>}
+        {textos.map((texto, i) => (
+          <p key={i} className={TEXTO}>
+            {texto}
+          </p>
+        ))}
+      </div>
+      {pedirN.isError && (
+        <p role="alert" className={cn('mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700', TEXTO)}>
+          {textoDoErroDoN(pedirN.error, pedirN.variables)}
+        </p>
+      )}
+      <ul className="mt-2 space-y-1 text-sm text-slate-700">
         <li className={TEXTO}>{linhas.distribuidor}</li>
         {linhas.esvaziando && <li className={TEXTO}>{linhas.esvaziando}</li>}
         {linhas.erros.map((erro, i) => (
@@ -152,7 +265,7 @@ function IssuesPorEtapa({
 
 export default function EsteiraPage() {
   const consulta = useQuery({
-    queryKey: ['esteira-ao-vivo'],
+    queryKey: CHAVE_DA_CONSULTA,
     queryFn: esteiraService.aoVivo,
     // A tela consulta a cada 15 s com a aba visível e mais uma vez ao voltar a ela. Sem 403: quem
     // não é o operador não ganha nada de consultar de novo.
@@ -222,7 +335,7 @@ export default function EsteiraPage() {
             />
             <EsperandoVoce foto={foto} apagado={apagado} />
             <Terminadas foto={foto} apagado={apagado} />
-            <Maquina foto={foto} apagado={apagado} />
+            <Maquina foto={foto} pedido={resposta.n_pedido ?? null} apagado={apagado} />
           </>
         )}
       </>

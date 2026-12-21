@@ -170,6 +170,21 @@ describe('Esteira ao vivo', () => {
     expect(maquina.getByText('Erro na máquina: disco cheio')).toBeInTheDocument();
   });
 
+  it('a seção Máquina traz o grupo Issues ao mesmo tempo com os botões 1 a 5 e aria-pressed ao lado do título', async () => {
+    await abrir(RESPOSTA);
+    const maquina = secao('Máquina');
+    const grupo = within(maquina).getByRole('group', { name: 'Issues ao mesmo tempo' });
+    const botoes = within(grupo).getAllByRole('button');
+    expect(botoes.map((b) => b.textContent)).toEqual(['1', '2', '3', '4', '5']);
+    for (const botao of botoes) expect(botao).toHaveAttribute('aria-pressed');
+    // No cabeçalho, ao lado do título: o `h2` e o grupo têm o mesmo pai, e o pai é a faixa de cima da seção.
+    const titulo = within(maquina).getByRole('heading', { level: 2, name: 'Máquina' });
+    expect(grupo.parentElement).toBe(titulo.parentElement);
+    expect(titulo.compareDocumentPosition(grupo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Só a seção Máquina ganha o grupo.
+    expect(screen.getAllByRole('group', { name: 'Issues ao mesmo tempo' })).toHaveLength(1);
+  });
+
   it('todo link abre em nova aba', async () => {
     const mesclar = {
       tipo: 'mesclar_pr', issue: 410, titulo: 'Tela nova', desde: null, motivo: null, sha: null,
