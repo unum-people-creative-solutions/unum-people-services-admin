@@ -379,3 +379,53 @@ describe('status na hora', () => {
     expect(within(esperando).queryByText('Tipo novo; veja no GitHub.')).toBeNull();
   });
 });
+
+describe('link da ficha', () => {
+  const PR_243 = `${CAMINHO}/unum-people-workspace/pull/243`;
+  const aprovando = {
+    issue: 480,
+    titulo: 'Esteira: a linha da issue mostra a ficha',
+    repo_alvo: 'api',
+    desde: '2026-12-21T11:40:00Z',
+    publicando: null,
+    aprovacao: { ficha: 243, desde: '2026-12-21T11:40:00Z' },
+  };
+
+  it('a página desenha a 480 com esperando sua aprovação, Ficha #243 e o link Aprovar a ficha que abre o PR em nova aba', async () => {
+    await abrir(respostaEmEtapasCom({ ...SEM_LINHAS, aguardando_publicacao: [aprovando] }));
+    const [r480] = linhas();
+    expect(issueDa(r480)).toBe('#480');
+    expect(within(r480).getByText('esperando sua aprovação')).toBeInTheDocument();
+    expect(within(r480).getByText('Ficha #243')).toBeInTheDocument();
+    expect(within(r480).getByText('desde 08:40 do dia 21/12')).toBeInTheDocument();
+    const link = within(r480).getByRole('link', { name: 'Aprovar a ficha' });
+    expect(link).toHaveAttribute('href', PR_243);
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(nomes(r480)[4]).toBe('Development: agora');
+    expect(estadosDe(r480)[4]).toBe('agora');
+  });
+
+  it('Abrir a ficha de Esperando você continua, e a linha com aprovacao não o repete', async () => {
+    const aprovarFicha: ItemDoDono = {
+      tipo: 'aprovar_ficha',
+      issue: null,
+      titulo: 'Esteira: a linha da issue mostra a ficha',
+      desde: '2026-12-21T11:40:00Z',
+      motivo: null,
+      pr: { repo: 'unum-people-workspace', numero: 243 },
+      sha: null,
+      etapa: null,
+    };
+    await abrir(
+      respostaEmEtapasCom({ ...SEM_LINHAS, esperando_o_dono: [aprovarFicha], aguardando_publicacao: [aprovando] }),
+    );
+    const esperando = screen.getByRole('region', { name: 'Esperando você (1)' });
+    expect(within(esperando).getByRole('link', { name: 'Abrir a ficha' })).toHaveAttribute('href', PR_243);
+    expect(within(esperando).queryByRole('link', { name: 'Aprovar a ficha' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'Issues por etapa (1)' })).toBeInTheDocument();
+    expect(linhas()).toHaveLength(1);
+    expect(within(linhas()[0]).queryByRole('link', { name: 'Abrir a ficha' })).toBeNull();
+    expect(within(linhas()[0]).getAllByRole('link', { name: 'Aprovar a ficha' })).toHaveLength(1);
+  });
+});
