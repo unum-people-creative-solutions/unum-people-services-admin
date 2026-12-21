@@ -7,6 +7,7 @@ import {
   type RespostaDaEsteira,
 } from '../esteiraAoVivo';
 import fixtureJson from '@/services/__fixtures__/esteira-ao-vivo-resposta.json';
+import fixtureNJson from '@/services/__fixtures__/esteira-n-resposta.json';
 
 // O JSON importado alarga cada texto literal para string. Este tipo faz o mesmo no tipo da resposta,
 // para o `satisfies` conferir a forma (chaves, listas, null) e os enums serem conferidos nas listas.
@@ -49,5 +50,48 @@ describe('fixture da esteira', () => {
     expect(execucao.acao).toEqual({ texto: 'editando src/app/painel/page.tsx', em: '2026-12-17T22:00:12Z' });
     expect(execucao.custo_usd).toBe(1.4821);
     expect(execucao.sessoes).toBe(1);
+  });
+});
+
+// esteira-n-pelo-painel S1-9: a fixture do pedido de N e os campos que a resposta de hoje não traz.
+describe('fixture do pedido de N', () => {
+  it('traz n_pedido 4 de 2026-12-20T21:03:00Z e a máquina do plano, sem campos inventados', () => {
+    expect(Object.keys(fixtureNJson)).toEqual(['lido_em', 'sinal', 'gerado_em', 'idade_s', 'motivo', 'n_pedido', 'esteira']);
+    expect(fixtureNJson.n_pedido).toEqual({ n: 4, em: '2026-12-20T21:03:00Z' });
+    expect(fixtureNJson.esteira.maquina).toEqual({
+      distribuidor: 'rodando',
+      n_max: 3,
+      esvaziando_para: null,
+      n_fonte: 'ambiente',
+      n_lido_em: '2026-12-20T21:00:02Z',
+      n_aviso: null,
+    });
+    expect(Object.keys(fixtureNJson.esteira.maquina)).toEqual([
+      'distribuidor',
+      'n_max',
+      'esvaziando_para',
+      'n_fonte',
+      'n_lido_em',
+      'n_aviso',
+    ]);
+  });
+
+  it('tirando n_pedido e as três chaves novas é a fixture de hoje', () => {
+    const reduzida: Record<string, unknown> = structuredClone(fixtureNJson);
+    delete reduzida.n_pedido;
+    const esteira = reduzida.esteira as { maquina: Record<string, unknown> };
+    for (const chave of ['n_fonte', 'n_lido_em', 'n_aviso']) delete esteira.maquina[chave];
+    // O plano põe n_max 3 na máquina do pedido e a fixture de hoje tem 2: só esse valor difere.
+    esteira.maquina.n_max = fixtureJson.esteira.maquina.n_max;
+    expect(reduzida).toEqual(fixtureJson);
+  });
+
+  it('n_pedido, n_fonte, n_lido_em e n_aviso são aceitos ausentes na resposta de hoje', () => {
+    // Compila só se os 4 campos forem opcionais: a resposta de hoje não os escreve.
+    const hoje: RespostaDaEsteira = fixtureJson as RespostaDaEsteira;
+    expect(hoje.n_pedido).toBeUndefined();
+    expect(hoje.esteira?.maquina.n_fonte).toBeUndefined();
+    expect(hoje.esteira?.maquina.n_lido_em).toBeUndefined();
+    expect(hoje.esteira?.maquina.n_aviso).toBeUndefined();
   });
 });

@@ -6,8 +6,11 @@ import type { ItemDoDono, RespostaDaEsteira } from '@/types/esteiraAoVivo';
 import fixtureJson from '@/services/__fixtures__/esteira-ao-vivo-resposta.json';
 // A resposta com as 4 issues da prévia do dono (esteira-em-etapas, door 2 da API).
 import fixtureEmEtapasJson from '@/services/__fixtures__/esteira-em-etapas-resposta.json';
+// A resposta com o pedido de N pelo painel (esteira-n-pelo-painel, door 4 da API).
+import fixtureNJson from '@/services/__fixtures__/esteira-n-resposta.json';
 
 export const RESPOSTA = fixtureJson as RespostaDaEsteira;
+export const RESPOSTA_N = fixtureNJson as RespostaDaEsteira;
 export const RESPOSTA_EM_ETAPAS = fixtureEmEtapasJson as RespostaDaEsteira;
 
 // O 2º item de "esperando você" do exemplo do plano do workspace (#426).
@@ -40,6 +43,11 @@ export const respostaEmEtapasCom = (
   foto: Partial<NonNullable<RespostaDaEsteira['esteira']>> = {},
   topo: Partial<RespostaDaEsteira> = {},
 ) => copiaCom(RESPOSTA_EM_ETAPAS, foto, topo);
+
+export const respostaNCom = (
+  foto: Partial<NonNullable<RespostaDaEsteira['esteira']>> = {},
+  topo: Partial<RespostaDaEsteira> = {},
+) => copiaCom(RESPOSTA_N, foto, topo);
 
 // A tela pede 15 s, não confia em retry nem em cache: o cliente do teste não guarda nada depois de sair.
 export function clienteDeTeste(): QueryClient {
