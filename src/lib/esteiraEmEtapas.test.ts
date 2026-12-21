@@ -617,3 +617,133 @@ describe('nomes das etapas', () => {
     expect(nomes('fila', 'agora')[0]).toBe('Fila: agora');
   });
 });
+
+describe('status na hora', () => {
+  const PUBLICANDO = { ficha: 240, desde: '2026-12-21T10:58:53Z' };
+  const detalheDo = (instalacao: AguardandoPublicacao['instalacao'] | undefined) =>
+    umaLinha(foto({ aguardando_publicacao: [aguardando({ issue: 473, repo_alvo: 'workspace', ...(instalacao === undefined ? {} : { instalacao }) })] }))
+      .detalhe;
+
+  it('publicando põe a linha em Publicado agora com Publicando…, a ficha e o desde', () => {
+    const l = umaLinha(foto({ aguardando_publicacao: [aguardando({ issue: 427, repo_alvo: 'bio', publicando: PUBLICANDO })] }));
+    expect(l.etapa).toBe('publicado');
+    expect(l.origem).toBe('aguardando_publicacao');
+    expect(estados(l)).toEqual([FEITA, FEITA, FEITA, FEITA, FEITA, AGORA]);
+    expect(l.detalhe).toEqual(['Publicando…', 'Ficha #240', 'desde 07:58 do dia 21/12']);
+  });
+
+  it('as cinco bolinhas antes são feita e a sexta se chama Publicado: agora', () => {
+    const l = umaLinha(foto({ aguardando_publicacao: [aguardando({ publicando: PUBLICANDO })] }));
+    expect(l.bolinhas.map((b) => b.nome)).toEqual([
+      'Fila: feita',
+      'Construindo: feita',
+      'Conferindo: feita',
+      'Revisão: feita',
+      'Development: feita',
+      'Publicado: agora',
+    ]);
+  });
+
+  it('o detalhe do workspace mesclado, nos 6 casos de instalacao', () => {
+    expect(detalheDo({ depois_de: [469], instalador: false })).toEqual(['Instala quando a #469 terminar']);
+    expect(detalheDo({ depois_de: [469, 470], instalador: false })).toEqual(['Instala quando a #469 e a #470 terminarem']);
+    expect(detalheDo({ depois_de: [469, 470, 471], instalador: false })).toEqual([
+      'Instala quando a #469, a #470 e a #471 terminarem',
+    ]);
+    expect(detalheDo({ depois_de: [], instalador: false })).toEqual(['Instala na próxima volta da máquina']);
+    expect(detalheDo({ depois_de: [469], instalador: true })).toEqual(['Precisa do instalador: veja em Esperando você']);
+    expect(detalheDo(null)).toEqual(['Mesclado: instala quando a máquina estiver livre']);
+    expect(detalheDo(undefined)).toEqual(['Mesclado: instala quando a máquina estiver livre']);
+  });
+
+  it('o workspace mesclado fica em Publicado agora, com a sexta bolinha Publicado: agora', () => {
+    const casos: AguardandoPublicacao['instalacao'][] = [
+      { depois_de: [469], instalador: false },
+      { depois_de: [], instalador: false },
+      { depois_de: [469], instalador: true },
+      null,
+      undefined,
+    ];
+    for (const instalacao of casos) {
+      const l = umaLinha(
+        foto({ aguardando_publicacao: [aguardando({ issue: 473, repo_alvo: 'workspace', ...(instalacao === undefined ? {} : { instalacao }) })] }),
+      );
+      expect(l.etapa).toBe('publicado');
+      expect(l.origem).toBe('aguardando_publicacao');
+      expect(estados(l)).toEqual([FEITA, FEITA, FEITA, FEITA, FEITA, AGORA]);
+      expect(l.bolinhas[5].nome).toBe('Publicado: agora');
+    }
+  });
+
+  it('sem publicando, a linha de produto fica em Development com aguardando ficha: null, ausente e repo nulo', () => {
+    const desde = '2026-12-17T16:10:00Z';
+    const casos = [
+      aguardando({ desde, publicando: null }),
+      aguardando({ desde }),
+      aguardando({ desde, repo_alvo: null }),
+    ];
+    for (const item of casos) {
+      const l = umaLinha(foto({ aguardando_publicacao: [item] }));
+      expect(l.etapa).toBe('development');
+      expect(estados(l)).toEqual([FEITA, FEITA, FEITA, FEITA, AGORA, FUTURA]);
+      expect(l.detalhe).toEqual(['aguardando ficha', 'desde 13:10 do dia 17/12']);
+    }
+  });
+
+  it('publicacao_falhou com issue não vira linha do trilho', () => {
+    const falhou = dono({
+      tipo: 'publicacao_falhou',
+      issue: 427,
+      pr: { repo: 'unum-people-workspace', numero: 240 },
+      motivo: 'a publicação terminou e a ficha não foi ao ar; veja o resumo na ficha',
+    });
+    const resultado = esteiraEmEtapas(foto({ esperando_o_dono: [falhou] }), RELOGIO);
+    expect(resultado.linhas).toHaveLength(0);
+    expect(resultado.total).toBe(0);
+  });
+
+  it('uma API anterior, sem publicando e sem instalacao, dá as linhas de hoje', () => {
+    const bio = aguardando({ issue: 426, repo_alvo: 'bio', desde: '2026-12-17T16:10:00Z' });
+    const workspace = aguardando({ issue: 473, repo_alvo: 'workspace', desde: '2026-12-21T14:00:00Z' });
+    expect(bio).not.toHaveProperty('publicando');
+    expect(workspace).not.toHaveProperty('instalacao');
+    const [lBio, lWorkspace] = linhas(foto({ aguardando_publicacao: [bio, workspace] }));
+    expect(lBio.etapa).toBe('development');
+    expect(lBio.detalhe).toEqual(['aguardando ficha', 'desde 13:10 do dia 17/12']);
+    expect(lWorkspace.etapa).toBe('publicado');
+    expect(lWorkspace.detalhe[0]).toBe('Mesclado: instala quando a máquina estiver livre');
+  });
+
+  it('a linha de Publicado agora conta e fica na posição de aguardando_publicacao', () => {
+    const resultado = esteiraEmEtapas(
+      foto({
+        fila: [naFila({ issue: 11 })],
+        aguardando_publicacao: [
+          aguardando({ issue: 12, publicando: PUBLICANDO }),
+          aguardando({ issue: 13, repo_alvo: 'workspace' }),
+          aguardando({ issue: 14 }),
+        ],
+        publicadas: [publicada({ issue: 15 })],
+      }),
+      RELOGIO,
+    );
+    expect(resultado.linhas.map((l) => l.issue)).toEqual([11, 12, 13, 14, 15]);
+    expect(resultado.linhas.map((l) => l.origem)).toEqual([
+      'fila',
+      'aguardando_publicacao',
+      'aguardando_publicacao',
+      'aguardando_publicacao',
+      'publicadas',
+    ]);
+    expect(resultado.total).toBe(5);
+
+    const repetida = linhas(
+      foto({
+        execucoes: [execucao({ issue: 12 })],
+        aguardando_publicacao: [aguardando({ issue: 12, publicando: PUBLICANDO })],
+      }),
+    );
+    expect(repetida).toHaveLength(1);
+    expect(repetida[0].origem).toBe('execucoes');
+  });
+});
