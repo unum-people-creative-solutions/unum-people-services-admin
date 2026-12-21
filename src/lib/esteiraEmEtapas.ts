@@ -169,7 +169,7 @@ const TIPOS_SEM_LINHA: ReadonlySet<string> = new Set([
 ]);
 
 function linhaDoDono(item: ItemDoDono, issue: number): LinhaDoTrilho {
-  const comum: Comum = { issue, repo: null, titulo: item.titulo ?? '', origem: 'esperando_o_dono' };
+  const comum: Comum = { issue, repo: item.repo_alvo ?? null, titulo: item.titulo ?? '', origem: 'esperando_o_dono' };
   const visto = itemDoDono(item);
   const motivo = visto.motivo ? [visto.motivo] : [];
   switch (item.tipo) {

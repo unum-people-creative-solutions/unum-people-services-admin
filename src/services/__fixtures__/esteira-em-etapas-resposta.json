@@ -32,7 +32,8 @@
         "motivo": "o Verifier achou 2 falhas e a correção não passou",
         "pr": null,
         "sha": null,
-        "etapa": "verifier"
+        "etapa": "verifier",
+        "repo_alvo": "workspace"
       }
     ],
     "aguardando_publicacao": [

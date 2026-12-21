@@ -39,6 +39,7 @@ describe('fixture da esteira em etapas', () => {
     expect(parada.issue).toBe(459);
     expect(parada.titulo).toBe('Esteira: rede liberada por um juiz, e dependências reinstaladas na retomada');
     expect(parada.etapa).toBe('verifier');
+    expect(parada.repo_alvo).toBe('workspace');
 
     expect(esteira.aguardando_publicacao).toHaveLength(1);
     const [aguardando] = esteira.aguardando_publicacao;
@@ -80,6 +81,7 @@ describe('fixture da esteira em etapas', () => {
       'pr',
       'sha',
       'etapa',
+      'repo_alvo',
     ]);
     expect(fixture.esteira).not.toHaveProperty('versao');
     expect(fixture.esteira).not.toHaveProperty('gerado_em');
@@ -88,5 +90,6 @@ describe('fixture da esteira em etapas', () => {
   it('a fixture de hoje segue sem as chaves novas', () => {
     expect(fixtureDeHoje.esteira).not.toHaveProperty('publicadas');
     expect(fixtureDeHoje.esteira.esperando_o_dono[0]).not.toHaveProperty('etapa');
+    expect(fixtureDeHoje.esteira.esperando_o_dono[0]).not.toHaveProperty('repo_alvo');
   });
 });

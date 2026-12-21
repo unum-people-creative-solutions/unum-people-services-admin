@@ -116,6 +116,9 @@ export interface ItemDoDono {
   // Onde a execução parou (esteira-em-etapas, door 2 da API). Ausente numa API anterior; null quando a
   // máquina não sabe a etapa. Quem lê trata ausente como null.
   etapa?: EtapaDaEsteira | null;
+  // A chave do quadro do repositório da issue (`workspace`, `bio`), como em `fila` e `execucoes`.
+  // Ausente numa API ou máquina que ainda não a mandam; quem lê trata ausente como null.
+  repo_alvo?: string | null;
 }
 
 export interface AguardandoPublicacao {

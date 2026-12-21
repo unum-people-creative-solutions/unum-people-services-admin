@@ -53,11 +53,12 @@ describe('fixture da prévia', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Issues por etapa (4)' })).toBeInTheDocument();
     const todas = linhas();
     expect(todas.map(issueDa)).toEqual(['#427', '#459', '#426', '#442']);
-    // O repositório vem com a chave do quadro. O item do dono não traz `repo_alvo` no door 2: sem chip.
+    // O repositório vem com a chave do quadro em cada linha, inclusive a do dono: `workspace`, nunca `ws`.
     expect(within(todas[0]).getByText('bio')).toBeInTheDocument();
+    expect(within(todas[1]).getByText('workspace')).toBeInTheDocument();
+    expect(within(todas[1]).queryByText('ws')).toBeNull();
     expect(within(todas[2]).getByText('bio')).toBeInTheDocument();
     expect(within(todas[3]).getByText('tools')).toBeInTheDocument();
-    expect(within(todas[1]).queryByText(/^(bio|tools|workspace|ws)$/)).toBeNull();
     for (const linha of todas) expect(bolinhas(linha)).toHaveLength(6);
     // As bolinhas ligadas: o trilho é um grupo só, com as 6 dentro.
     expect(within(todas[0]).getAllByRole('group')).toHaveLength(1);

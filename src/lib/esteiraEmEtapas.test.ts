@@ -448,6 +448,28 @@ describe('lado esquerdo da linha', () => {
     });
     expect(outra.link).toBeNull();
   });
+
+  it('a linha do dono traz o repo_alvo do item em todos os tipos, e null quando ele é null ou falta', () => {
+    const tipos: Partial<ItemDoDono>[] = [
+      { tipo: 'precisa_do_dono', etapa: 'verifier' },
+      { tipo: 'mesclar_pr', etapa: null, pr: { repo: 'unum-people-workspace', numero: 216 } },
+      { tipo: 'card_sem_execucao', etapa: null, motivo: 'PR aberto' },
+      { tipo: 'problema_da_maquina', etapa: null },
+      { tipo: 'tipo_novo' as ItemDoDono['tipo'], etapa: null },
+    ];
+    for (const tipo of tipos) {
+      const comRepo = umaLinha(foto({ esperando_o_dono: [dono({ ...tipo, repo_alvo: 'workspace' })] }));
+      expect([tipo.tipo, comRepo.repo]).toEqual([tipo.tipo, 'workspace']);
+      const nulo = umaLinha(foto({ esperando_o_dono: [dono({ ...tipo, repo_alvo: null })] }));
+      expect([tipo.tipo, nulo.repo]).toEqual([tipo.tipo, null]);
+      // API ou máquina anterior: o item não traz a chave.
+      const semChave: Partial<ItemDoDono> = dono(tipo);
+      delete semChave.repo_alvo;
+      expect('repo_alvo' in semChave).toBe(false);
+      const ausente = umaLinha(foto({ esperando_o_dono: [semChave as ItemDoDono] }));
+      expect([tipo.tipo, ausente.repo]).toEqual([tipo.tipo, null]);
+    }
+  });
 });
 
 describe('contagem e publicadas à vista', () => {
